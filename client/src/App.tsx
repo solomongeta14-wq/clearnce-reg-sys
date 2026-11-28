@@ -34,6 +34,17 @@ import { DepartmentClearancePage } from './pages/department/DepartmentClearanceP
 import { DepartmentReportsPage } from './pages/department/DepartmentReportsPage';
 import { AdvisorAssignmentsPage } from './pages/department/AdvisorAssignmentsPage';
 import { DepartmentSettingsPage } from './pages/department/DepartmentSettingsPage';
+import { RegistrarShell } from './components/registrar/RegistrarShell';
+import { RegistrarOverviewPage } from './pages/registrar/RegistrarOverviewPage';
+import { RegistrarStudentsPage } from './pages/registrar/RegistrarStudentsPage';
+import { AdmissionsOnboardingPage } from './pages/registrar/AdmissionsOnboardingPage';
+import { RegistrarApprovalsPage } from './pages/registrar/RegistrarApprovalsPage';
+import { RegistrarCalendarPage } from './pages/registrar/RegistrarCalendarPage';
+import { RegistrarClearancePage } from './pages/registrar/RegistrarClearancePage';
+import { GraduationEligibilityPage } from './pages/registrar/GraduationEligibilityPage';
+import { RegistrarDocumentsPage } from './pages/registrar/RegistrarDocumentsPage';
+import { RegistrarReportsPage } from './pages/registrar/RegistrarReportsPage';
+import { AuditHistoryPage } from './pages/registrar/AuditHistoryPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -88,6 +99,28 @@ function AppRoutes() {
           <Route path="/department/notifications" element={<NotificationsPage />} />
           <Route path="/department/settings" element={<DepartmentSettingsPage />} />
           <Route path="*" element={<Navigate to="/department" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'registrar' || user.role === 'registrar_manager') {
+    return (
+      <Routes>
+        <Route element={<RegistrarShell />}>
+          <Route path="/registrar" element={<RegistrarOverviewPage />} />
+          <Route path="/registrar/students" element={<RegistrarStudentsPage />} />
+          <Route path="/registrar/admissions" element={<AdmissionsOnboardingPage />} />
+          <Route path="/registrar/semester" element={<RegistrarReportsPage />} />
+          <Route path="/registrar/approvals" element={<RegistrarApprovalsPage />} />
+          <Route path="/registrar/calendar" element={<RegistrarCalendarPage />} />
+          <Route path="/registrar/clearance" element={<RegistrarClearancePage />} />
+          <Route path="/registrar/graduation" element={<GraduationEligibilityPage />} />
+          <Route path="/registrar/documents" element={<RegistrarDocumentsPage />} />
+          <Route path="/registrar/reports" element={<RegistrarReportsPage />} />
+          <Route path="/registrar/audit" element={<AuditHistoryPage />} />
+          <Route path="/registrar/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/registrar" replace />} />
         </Route>
       </Routes>
     );
