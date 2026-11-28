@@ -88,6 +88,7 @@ export function LoginPage() {
             <li><strong>dawit.haile</strong> — Student with Academic Hold</li>
             <li><strong>advisor.selam</strong> — Academic Advisor (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>head.se</strong> / <strong>head.cs</strong> — Department Head (Password: <code className="font-mono">Staff@2026</code>)</li>
+            <li><strong>registrar.kifle</strong> / <strong>registrar.manager</strong> — Registrar (Password: <code className="font-mono">Staff@2026</code>)</li>
           </ul>
         </div>
       </div>
