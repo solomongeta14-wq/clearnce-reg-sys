@@ -89,6 +89,15 @@ import { ImportExportPage } from './pages/admin/ImportExportPage';
 import { AdminAuditPage } from './pages/admin/AdminAuditPage';
 import { SystemHealthPage } from './pages/admin/SystemHealthPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { ManagementShell } from './components/management/ManagementShell';
+import { ManagementOverviewPage } from './pages/management/ManagementOverviewPage';
+import { RegistrationAnalyticsPage } from './pages/management/RegistrationAnalyticsPage';
+import { ClearanceAnalyticsPage } from './pages/management/ClearanceAnalyticsPage';
+import { StudentPopulationPage } from './pages/management/StudentPopulationPage';
+import { ComparisonPage } from './pages/management/ComparisonPage';
+import { OperationalPerformancePage } from './pages/management/OperationalPerformancePage';
+import { ManagementReportsPage } from './pages/management/ManagementReportsPage';
+import { ManagementAnnouncementsPage } from './pages/management/ManagementAnnouncementsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -361,6 +370,24 @@ function AppRoutes() {
           <Route path="/admin/backups" element={<SystemHealthPage mode="backups" />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'management') {
+    return (
+      <Routes>
+        <Route element={<ManagementShell />}>
+          <Route path="/management" element={<ManagementOverviewPage />} />
+          <Route path="/management/registration" element={<RegistrationAnalyticsPage />} />
+          <Route path="/management/clearance" element={<ClearanceAnalyticsPage />} />
+          <Route path="/management/population" element={<StudentPopulationPage />} />
+          <Route path="/management/comparison" element={<ComparisonPage />} />
+          <Route path="/management/performance" element={<OperationalPerformancePage />} />
+          <Route path="/management/reports" element={<ManagementReportsPage />} />
+          <Route path="/management/announcements" element={<ManagementAnnouncementsPage />} />
+          <Route path="*" element={<Navigate to="/management" replace />} />
         </Route>
       </Routes>
     );
