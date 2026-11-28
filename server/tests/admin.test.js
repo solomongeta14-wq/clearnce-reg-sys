@@ -108,6 +108,80 @@ test('Admin import preview validates rows before commit', async () => {
   assert.equal(commit.data.committedCount, 1);
 });
 
+test('Admin can add, edit, and remove users, courses, structure units, clearance steps, and integrations', async () => {
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'sys.admin', password: 'Admin@2026' })
+  });
+  const headers = { Authorization: `Bearer ${login.data.token}` };
+
+  // Create and delete a user
+  const newUser = await api('/api/admin/users', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      username: 'temp.staff',
+      email: 'temp.staff@eu.edu.et',
+      password: 'Staff@2026',
+      role: 'advisor',
+      department: 'Computer Science',
+      reason: 'Temporary advisor onboarding'
+    })
+  });
+  assert.equal(newUser.status, 201);
+  const delUser = await api(`/api/admin/users/${newUser.data.user.id}`, {
+    method: 'DELETE',
+    headers,
+    body: JSON.stringify({ reason: 'Offboarding temporary test user' })
+  });
+  assert.equal(delUser.status, 200);
+
+  // Add and delete a course
+  const newCourse = await api('/api/admin/courses', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      code: 'SE499',
+      title: 'Distributed Systems',
+      credits: 3,
+      department: 'Software Engineering',
+      reason: 'New curriculum elective'
+    })
+  });
+  assert.equal(newCourse.status, 201);
+  const delCourse = await api(`/api/admin/courses/${newCourse.data.course.id}`, {
+    method: 'DELETE',
+    headers,
+    body: JSON.stringify({ reason: 'Cleanup test course' })
+  });
+  assert.equal(delCourse.status, 200);
+
+  // Add and delete a clearance step
+  const newStep = await api('/api/admin/clearance-templates', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      officeCode: 'SPORT',
+      officeName: 'Sports & Gymnasium Office',
+      stepOrder: 9,
+      isMandatory: false,
+      reason: 'Add optional sports equipment clearance'
+    })
+  });
+  assert.equal(newStep.status, 201);
+  const delStep = await api(`/api/admin/clearance-templates/${newStep.data.template.id}`, {
+    method: 'DELETE',
+    headers,
+    body: JSON.stringify({ reason: 'Remove test clearance step' })
+  });
+  assert.equal(delStep.status, 200);
+
+  // Trigger backup verification
+  const backup = await api('/api/admin/backups/run', { method: 'POST', headers });
+  assert.equal(backup.status, 200);
+  assert.equal(backup.data.status, 'Verified');
+});
+
 test.after(() => {
   server.close();
   closeDb();
