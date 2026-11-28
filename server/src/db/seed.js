@@ -46,6 +46,8 @@ export function seedDatabase(db = getDb()) {
   insertUser.run('sa.supervisor', 'sa.supervisor@eu.edu.et', staffPass, 'student_affairs_supervisor', 'Student Affairs & Services', 'Main Campus', 'en');
   insertUser.run('sys.admin', 'admin@eu.edu.et', hashPassword('Admin@2026'), 'admin', 'ICT Directorate', 'Main Campus', 'en');
   insertUser.run('uni.president', 'leadership@eu.edu.et', staffPass, 'management', 'University Leadership', 'Main Campus', 'en');
+  const admOfficer = insertUser.run('adm.officer', 'adm.officer@eu.edu.et', staffPass, 'admissions_officer', 'Admissions Office', 'Main Campus', 'en').lastInsertRowid;
+  const admSupervisor = insertUser.run('adm.supervisor', 'adm.supervisor@eu.edu.et', staffPass, 'admissions_supervisor', 'Admissions Office', 'Main Campus', 'en').lastInsertRowid;
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -267,13 +269,51 @@ export function seedDatabase(db = getDb()) {
     );
   }
 
-  // Admissions / Onboarding queue
-  const insertAdm = db.prepare(`
-    INSERT INTO admissions_onboarding (reference_number, full_name, full_name_am, email, department, faculty, program, admission_type, verification_status)
+  // Admissions Batches & Onboarding queue
+  const insertBatch = db.prepare(`
+    INSERT INTO admission_batches (batch_code, intake_year, program, source_system, total_rows, valid_rows, error_rows, status, uploaded_by)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  insertAdm.run('ADM-2026-880101', 'Selamawit Bekele', 'ሰላማዊት በቀለ', 'selamawit.b@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Pending');
-  insertAdm.run('ADM-2026-880102', 'Natnael Kebede', 'ናትናኤል ከበደ', 'natnael.k@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', 'Pending');
+  const batch1 = insertBatch.run('BATCH-2026-REG-01', '2026/2027', 'BSc in Software Engineering', 'MoE National Placement', 4, 3, 1, 'Committed', admOfficer).lastInsertRowid;
+  const batch2 = insertBatch.run('BATCH-2026-EXT-01', '2026/2027', 'BSc in Computer Science', 'Direct Extension Intake', 2, 2, 0, 'Committed', admOfficer).lastInsertRowid;
+
+  const insertBatchRow = db.prepare(`
+    INSERT INTO admission_batch_rows (batch_id, row_number, reference_number, full_name, full_name_am, email, department, faculty, program, admission_type, validation_status, validation_errors, committed)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  insertBatchRow.run(batch1, 1, 'ADM-2026-880101', 'Selamawit Bekele', 'ሰላማዊት በቀለ', 'selamawit.b@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Valid', null, 1);
+  insertBatchRow.run(batch1, 2, 'ADM-2026-880103', 'Dawit Haile', 'ዳዊት ኃይሌ', 'dawit.h@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Valid', null, 1);
+  insertBatchRow.run(batch1, 3, 'ADM-2026-880104', 'Tigist Lemma', 'ትግስት ለማ', 'tigist.l@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Valid', null, 1);
+  insertBatchRow.run(batch1, 4, 'ADM-2026-ERR-01', 'Invalid Row Sample', '', 'invalid-email', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Error', 'Malformed email address', 0);
+  insertBatchRow.run(batch2, 1, 'ADM-2026-880102', 'Natnael Kebede', 'ናትናኤል ከበደ', 'natnael.k@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', 'Valid', null, 1);
+  insertBatchRow.run(batch2, 2, 'ADM-2026-880105', 'Bereket Tadesse', 'በረከት ታደሰ', 'bereket.t@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', 'Duplicate', 'Potential duplicate email or name match', 1);
+
+  const insertAdm = db.prepare(`
+    INSERT INTO admissions_onboarding (
+      batch_id, intake_year, reference_number, full_name, full_name_am, email,
+      department, faculty, program, admission_type,
+      invitation_sent_at, onboarding_status, document_status, verification_status,
+      duplicate_flag, allocated_student_id, id_allocated_by, id_allocated_at,
+      activated_at, activated_by, verified_by, verified_at, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const adm1 = insertAdm.run(batch1, '2026/2027', 'ADM-2026-880101', 'Selamawit Bekele', 'ሰላማዊት በቀለ', 'selamawit.b@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-26T09:00:00Z', 'Submitted', 'Submitted', 'Pending', 0, null, null, null, null, null, null, null, null).lastInsertRowid;
+  insertAdm.run(batch2, '2026/2027', 'ADM-2026-880102', 'Natnael Kebede', 'ናትናኤል ከበደ', 'natnael.k@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', '2026-11-27T10:00:00Z', 'In Progress', 'Submitted', 'Pending', 0, null, null, null, null, null, null, null, null);
+  const adm3 = insertAdm.run(batch1, '2026/2027', 'ADM-2026-880103', 'Dawit Haile', 'ዳዊት ኃይሌ', 'dawit.h@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-25T08:30:00Z', 'Correction Required', 'Correction Requested', 'Pending', 0, null, null, null, null, null, null, null, 'Grade 12 transcript scan is blurry');
+  insertAdm.run(batch1, '2026/2027', 'ADM-2026-880104', 'Tigist Lemma', 'ትግስት ለማ', 'tigist.l@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-24T11:00:00Z', 'Ready for Activation', 'Verified', 'Verified', 0, 'ETS-2101/19', admSupervisor, '2026-11-27T14:00:00Z', null, null, admOfficer, '2026-11-26T15:00:00Z', 'All onboarding documents verified');
+  insertAdm.run(batch2, '2026/2027', 'ADM-2026-880105', 'Bereket Tadesse', 'በረከት ታደሰ', 'bereket.t@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', null, 'Not Invited', 'Not Submitted', 'Pending', 1, null, null, null, null, null, null, null, 'Flagged for duplicate check against previous intake');
+  insertAdm.run(batch1, '2026/2027', 'ADM-2026-880106', 'Hanna Girma', 'ሐና ግርማ', 'hanna.g@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-23T09:00:00Z', 'Activated', 'Verified', 'Verified', 0, 'ETS-2100/19', admSupervisor, '2026-11-25T10:00:00Z', '2026-11-26T16:00:00Z', admSupervisor, admOfficer, '2026-11-24T14:00:00Z', 'Activated and handed off to Registrar');
+
+  db.prepare(`
+    INSERT INTO admission_correction_requests (admission_id, requested_by, reason, fields_to_correct, status)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(adm3, admOfficer, 'Grade 12 national exam transcript is illegible. Please upload a clear PDF.', 'Grade 12 Transcript', 'Open');
+
+  // Seed notification for adm1 / admissions staff
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, type)
+    VALUES (?, ?, ?, ?)
+  `).run(admOfficer, 'New Onboarding Documents Submitted', `Admission ${adm1} (ADM-2026-880101) submitted onboarding documents for verification.`, 'info');
 
   // Initial audit event
   db.prepare(`
