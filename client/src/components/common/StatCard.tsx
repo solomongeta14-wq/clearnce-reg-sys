@@ -18,14 +18,14 @@ const ACCENTS = {
 
 export function StatCard({ title, value, subtitle, icon, accent = 'green' }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300">
+    <div className="animate-fade-in-up rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">{title}</p>
-          <p className="mt-1.5 truncate text-xl font-semibold text-slate-900">{value}</p>
+          <p className="mt-1.5 truncate text-xl font-semibold tabular-nums text-slate-900">{value}</p>
           {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
         </div>
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${ACCENTS[accent]}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105 ${ACCENTS[accent]}`}>
           {icon}
         </div>
       </div>
