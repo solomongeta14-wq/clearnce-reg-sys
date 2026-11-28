@@ -9,7 +9,7 @@ export function initializeSchema(db) {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'clearance_officer', 'admin')),
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'property_officer', 'clearance_officer', 'admin')),
       department TEXT,
       campus TEXT DEFAULT 'Main Campus',
       language_pref TEXT NOT NULL DEFAULT 'en',
@@ -322,6 +322,22 @@ export function initializeSchema(db) {
       inspection_notes TEXT,
       inspected_by INTEGER REFERENCES users(id),
       inspected_at TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS property_assets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      asset_tag TEXT NOT NULL UNIQUE,
+      item_description TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'Lab Equipment',
+      issue_date TEXT NOT NULL,
+      return_status TEXT NOT NULL DEFAULT 'Assigned' CHECK (return_status IN ('Assigned', 'Returned', 'Not Assigned', 'Damaged', 'Missing', 'Action Required', 'Waived')),
+      condition_notes TEXT,
+      unit_cost REAL,
+      procurement_vendor TEXT,
+      verified_by INTEGER REFERENCES users(id),
+      verified_at TEXT,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
