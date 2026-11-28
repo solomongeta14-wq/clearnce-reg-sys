@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useI18n } from '../../i18n/useI18n';
 
 interface AdvisorSidebarProps {
   open: boolean;
@@ -22,17 +23,18 @@ interface AdvisorSidebarProps {
 
 export function AdvisorSidebar({ open, onClose, pendingCount, unreadCount }: AdvisorSidebarProps) {
   const { university } = useAuth();
+  const { t, lang } = useI18n();
 
   const items = [
-    { to: '/advisor', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/advisor/advisees', label: 'My Advisees', icon: Users },
-    { to: '/advisor/approvals', label: 'Pending Course Approvals', icon: ClipboardCheck, badge: pendingCount },
-    { to: '/advisor/records', label: 'Student Academic Records', icon: GraduationCap },
-    { to: '/advisor/notes', label: 'Advising Notes', icon: FileEdit },
-    { to: '/advisor/history', label: 'Registration History', icon: History },
-    { to: '/advisor/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
-    { to: '/advisor/reports', label: 'Reports (Authorized Scope)', icon: BarChart3 },
-    { to: '/advisor/profile', label: 'Profile / Logout', icon: UserCog }
+    { to: '/advisor', label: t.nav.advisorDashboard, icon: LayoutDashboard, end: true },
+    { to: '/advisor/advisees', label: t.nav.advisorAdvisees, icon: Users },
+    { to: '/advisor/approvals', label: t.nav.advisorApprovals, icon: ClipboardCheck, badge: pendingCount },
+    { to: '/advisor/records', label: t.nav.advisorRecords, icon: GraduationCap },
+    { to: '/advisor/notes', label: t.nav.advisorNotes, icon: FileEdit },
+    { to: '/advisor/history', label: t.nav.advisorHistory, icon: History },
+    { to: '/advisor/notifications', label: t.nav.notifications, icon: Bell, badge: unreadCount },
+    { to: '/advisor/reports', label: t.nav.advisorReports, icon: BarChart3 },
+    { to: '/advisor/profile', label: t.nav.advisorProfile, icon: UserCog }
   ];
 
   return (
@@ -56,7 +58,7 @@ export function AdvisorSidebar({ open, onClose, pendingCount, unreadCount }: Adv
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
-                {university?.name || 'Ethiopian University'}
+                {lang === 'am' ? university?.nameAm : university?.name || 'Ethiopian University'}
               </p>
               <p className="truncate text-[11px] text-emerald-200">Academic Advisor Portal</p>
             </div>
