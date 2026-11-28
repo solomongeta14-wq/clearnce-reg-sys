@@ -1,0 +1,233 @@
+import { getDb } from './connection.js';
+import { initializeSchema } from './schema.js';
+import { hashPassword } from '../utils/crypto.js';
+import { universityConfig } from '../config/university.js';
+
+/**
+ * Seeds the database with realistic Ethiopian University data if empty.
+ * Safe to call repeatedly (idempotent).
+ */
+export function seedDatabase(db = getDb()) {
+  initializeSchema(db);
+
+  const existingUsers = db.prepare('SELECT COUNT(*) as count FROM users').get();
+  if (existingUsers.count > 0) {
+    return { seeded: false, message: 'Database already seeded' };
+  }
+
+  const defaultPass = hashPassword('Student@2026');
+  const staffPass = hashPassword('Staff@2026');
+
+  const insertUser = db.prepare(
+    `INSERT INTO users (username, email, password_hash, role, language_pref)
+     VALUES (?, ?, ?, ?, ?)`
+  );
+
+  const u1 = insertUser.run('abebe.bikila', 'abebe.bikila@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
+  const u2 = insertUser.run('mekdes.tadesse', 'mekdes.tadesse@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
+  const u3 = insertUser.run('dawit.haile', 'dawit.haile@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
+  insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'en');
+  insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', 'en');
+
+  const insertStudent = db.prepare(`
+    INSERT INTO students (
+      user_id, student_id_number, full_name, full_name_am, department, faculty, program,
+      admission_type, year_of_study, student_type, academic_status, hold_reason,
+      cgpa, total_credits_earned, phone, personal_email, emergency_contact_name,
+      emergency_contact_phone, address, is_clearance_eligible, clearance_ineligible_reason
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const s1 = insertStudent.run(
+    u1, 'ETS-1042/15', 'Abebe Bikila', 'አበበ ቢቂላ',
+    'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering',
+    'Regular', 3, 'current', 'Good Standing', null,
+    3.62, 84, '+251 911 234 567', 'abebe.b.personal@gmail.com',
+    'Bikila Tolosa', '+251 911 889 900', 'Bole Sub-city, Woreda 03, Addis Ababa',
+    0, 'Clearance is only open to graduating students or approved withdrawal/transfer cases.'
+  ).lastInsertRowid;
+
+  const s2 = insertStudent.run(
+    u2, 'ETS-0419/13', 'Mekdes Tadesse', 'መቅደስ ታደሰ',
+    'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science',
+    'Regular', 5, 'graduating', 'Graduating', null,
+    3.84, 142, '+251 922 345 678', 'mekdes.t@gmail.com',
+    'Tadesse Alemu', '+251 913 445 566', 'Yeka Sub-city, Woreda 08, Addis Ababa',
+    1, null
+  ).lastInsertRowid;
+
+  const s3 = insertStudent.run(
+    u3, 'ETS-2210/16', 'Dawit Haile', 'ዳዊት ኃይሌ',
+    'Electrical Engineering', 'Institute of Technology', 'BSc in Electrical & Computer Engineering',
+    'Regular', 2, 'current', 'Academic Hold',
+    'Unreturned laboratory oscilloscope from Semester II 2025/2026. Contact EE Lab Office.',
+    2.78, 52, '+251 933 456 789', 'dawit.haile@gmail.com',
+    'Haile Gebre', '+251 911 776 655', 'Arada Sub-city, Woreda 01, Addis Ababa',
+    0, 'Resolve your active Academic Hold before initiating clearance.'
+  ).lastInsertRowid;
+
+  // Academic terms
+  const termId = db.prepare(`
+    INSERT INTO academic_terms (
+      academic_year, semester, is_current, registration_open,
+      registration_start, registration_end, add_drop_start, add_drop_end,
+      clearance_start, clearance_end
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    '2026/2027', 'Semester I', 1, 1,
+    '2026-11-15', '2026-12-15', '2026-12-16', '2026-12-25',
+    '2026-11-10', '2027-01-15'
+  ).lastInsertRowid;
+
+  // Courses
+  const insertCourse = db.prepare(`
+    INSERT INTO courses (code, title, title_am, credit_hours, department, prerequisite_code, year_level, semester_offered)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const c1 = insertCourse.run('SEng3011', 'Software Design & Architecture', 'የሶፍትዌር ዲዛይን እና አርክቴክቸር', 4, 'Software Engineering', 'SEng2021', 3, 'Semester I').lastInsertRowid;
+  const c2 = insertCourse.run('SEng3021', 'Database Management Systems', 'የዳታቤዝ አስተዳደር ስርዓቶች', 4, 'Software Engineering', 'CS2011', 3, 'Semester I').lastInsertRowid;
+  const c3 = insertCourse.run('SEng3031', 'Web Engineering & Cloud Systems', 'ዌብ ኢንጂነሪንግ እና ክላውድ', 3, 'Software Engineering', null, 3, 'Semester I').lastInsertRowid;
+  const c4 = insertCourse.run('SEng3041', 'Operating Systems', 'ኦፕሬቲንግ ሲስተምስ', 4, 'Software Engineering', 'CS2011', 3, 'Semester I').lastInsertRowid;
+  const c5 = insertCourse.run('SEng3051', 'Research Methods in Computing', 'የምርምር ዘዴዎች', 3, 'Software Engineering', null, 3, 'Semester I').lastInsertRowid;
+  const c6 = insertCourse.run('CS4011', 'Senior Capstone Project I', 'የመመረቂያ ፕሮጀክት I', 4, 'Computer Science', null, 5, 'Semester I').lastInsertRowid;
+  const c7 = insertCourse.run('CS4021', 'Information & Network Security', 'የመረጃ እና ኔትወርክ ደህንነት', 3, 'Computer Science', null, 5, 'Semester I').lastInsertRowid;
+  const c8 = insertCourse.run('EE2011', 'Circuit Analysis II', 'ሰርኪውት ትንተና II', 4, 'Electrical Engineering', null, 2, 'Semester I').lastInsertRowid;
+
+  // Course sections for current term
+  const insertSection = db.prepare(`
+    INSERT INTO course_sections (course_id, term_id, section_name, instructor_name, day_of_week, start_time, end_time, room, capacity, enrolled_count)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const sec1 = insertSection.run(c1, termId, 'Sec A', 'Dr. Solomon Abera', 'Mon / Wed', '08:30', '10:00', 'ICT-201', 45, 28).lastInsertRowid;
+  insertSection.run(c1, termId, 'Sec B', 'Ato Bereket Lemma', 'Tue / Thu', '10:30', '12:00', 'ICT-202', 45, 19);
+  const sec2 = insertSection.run(c2, termId, 'Sec A', 'Dr. Tigist Hailu', 'Mon / Wed', '10:30', '12:00', 'ICT-105', 50, 34).lastInsertRowid;
+  const sec3 = insertSection.run(c3, termId, 'Sec A', 'W/ro Bethlehem Assefa', 'Tue / Thu', '08:30', '10:00', 'LAB-03', 40, 25).lastInsertRowid;
+  insertSection.run(c4, termId, 'Sec A', 'Dr. Girma Tesfaye', 'Tue / Thu', '14:00', '15:30', 'ICT-301', 45, 22);
+  insertSection.run(c5, termId, 'Sec A', 'Prof. Alemayehu Bekele', 'Fri', '08:30', '11:30', 'AUD-02', 60, 31);
+  const sec6 = insertSection.run(c6, termId, 'Sec A', 'Dr. Meron Kebede', 'Mon / Wed', '14:00', '15:30', 'CS-401', 35, 30).lastInsertRowid;
+  const sec7 = insertSection.run(c7, termId, 'Sec A', 'Ato Yohannes Desta', 'Tue / Thu', '10:30', '12:00', 'CS-402', 40, 29).lastInsertRowid;
+  insertSection.run(c8, termId, 'Sec A', 'Dr. Fikadu Tola', 'Mon / Wed', '08:30', '10:00', 'ENG-104', 50, 41);
+
+  // Completed academic records for Abebe (including prerequisites SEng2021, CS2011)
+  const insertRecord = db.prepare(`
+    INSERT INTO academic_records (student_id, academic_year, semester, course_code, course_title, credit_hours, grade, grade_points)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  insertRecord.run(s1, '2024/2025', 'Semester I', 'CS1011', 'Introduction to Programming', 4, 'A', 4.0);
+  insertRecord.run(s1, '2024/2025', 'Semester I', 'MATH1011', 'Applied Mathematics I', 4, 'B+', 3.5);
+  insertRecord.run(s1, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'A-', 3.75);
+  insertRecord.run(s1, '2025/2026', 'Semester I', 'SEng2021', 'Object-Oriented Software Engineering', 4, 'A', 4.0);
+  insertRecord.run(s1, '2025/2026', 'Semester II', 'CS2042', 'Computer Architecture', 3, 'B', 3.0);
+
+  insertRecord.run(s2, '2024/2025', 'Semester I', 'CS3011', 'Algorithms & Complexity', 4, 'A', 4.0);
+  insertRecord.run(s2, '2024/2025', 'Semester II', 'CS3022', 'Compiler Design', 4, 'A-', 3.75);
+  insertRecord.run(s2, '2025/2026', 'Semester I', 'CS3051', 'Artificial Intelligence', 4, 'A', 4.0);
+
+  // Draft registration for Abebe (so he can continue/add courses and submit)
+  const reg1 = db.prepare(`
+    INSERT INTO semester_registrations (reference_number, student_id, term_id, status)
+    VALUES (?, ?, ?, ?)
+  `).run('REG-2026-104201', s1, termId, 'Draft').lastInsertRowid;
+
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg1, sec1, c1);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg1, sec2, c2);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg1, sec3, c3);
+
+  // Approved registration for Mekdes + Registration Slip document
+  const reg2 = db.prepare(`
+    INSERT INTO semester_registrations (reference_number, student_id, term_id, status, advisor_comment, submitted_at, approved_at)
+    VALUES (?, ?, ?, 'Approved', 'Approved for graduating semester.', datetime('now', '-5 days'), datetime('now', '-3 days'))
+  `).run('REG-2026-041901', s2, termId).lastInsertRowid;
+
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg2, sec6, c6);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg2, sec7, c7);
+
+  db.prepare(`
+    INSERT INTO documents (reference_number, student_id, doc_type, title, term_id, related_id)
+    VALUES (?, ?, 'registration_slip', ?, ?, ?)
+  `).run('DOC-2026-041901', s2, '2026/2027 Semester I Registration Slip', termId, reg2);
+
+  // Active clearance case for Mekdes (graduating student) with 1 office query so student can respond/upload evidence
+  const clr2 = db.prepare(`
+    INSERT INTO clearance_cases (reference_number, student_id, term_id, reason, status)
+    VALUES (?, ?, ?, ?, 'Action Required')
+  `).run('CLR-2026-041988', s2, termId, 'Graduation Clearance - Class of 2027').lastInsertRowid;
+
+  const insertTask = db.prepare(`
+    INSERT INTO clearance_office_tasks (
+      clearance_case_id, office_code, office_name, office_name_am, step_order,
+      status, office_query, action_needed
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const office of universityConfig.clearanceOffices) {
+    let status = 'Pending';
+    let query = null;
+    let actionNeeded = 'Awaiting office review';
+    if (office.code === 'LIB') {
+      status = 'Approved';
+      actionNeeded = 'Cleared';
+    } else if (office.code === 'DORM') {
+      status = 'Query';
+      query = 'Please upload your signed dormitory key handover receipt from Block 12.';
+      actionNeeded = 'Upload receipt & respond to query';
+    }
+    insertTask.run(clr2, office.code, office.name, office.nameAm, office.order, status, query, actionNeeded);
+  }
+
+  // Notifications
+  const insertNotif = db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, is_read, link)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  insertNotif.run(u1, 'Semester I Registration Open', 'Online registration for 2026/2027 Semester I is now open until Dec 15, 2026.', 'registration', 0, '/registration/semester');
+  insertNotif.run(u1, 'Draft Registration Saved', 'You have 3 courses (11 credit hours) in your draft registration. Add at least 1 more course to meet the 12-credit minimum.', 'registration', 0, '/registration/courses');
+  insertNotif.run(u2, 'Dormitory Office Query on Clearance', 'Student Dormitory & Housing requested a key handover receipt for CLR-2026-041988.', 'clearance', 0, '/clearance');
+  insertNotif.run(u2, 'Registration Slip Ready', 'Your 2026/2027 Semester I Registration Slip (DOC-2026-041901) is available for download.', 'document', 1, '/documents');
+  insertNotif.run(u3, 'Academic Hold Placed', 'An academic hold is active on your account: Unreturned laboratory oscilloscope.', 'hold', 0, '/profile');
+
+  // Announcements
+  const insertAnnouncement = db.prepare(`
+    INSERT INTO announcements (title, body, department, priority)
+    VALUES (?, ?, ?, ?)
+  `);
+  insertAnnouncement.run(
+    '2026/2027 Semester I Registration Window',
+    'All regular and graduating students must complete course selection and submit for advisor approval before December 15, 2026.',
+    null,
+    'important'
+  );
+  insertAnnouncement.run(
+    'Graduating Class Clearance Schedule',
+    'Graduating students may initiate online clearance starting November 10, 2026. Ensure all library books and lab equipment are returned.',
+    null,
+    'normal'
+  );
+  insertAnnouncement.run(
+    'Software Engineering Advising Hours',
+    'Academic advisors for Software Engineering will review submitted course registrations daily between 09:00 and 16:00.',
+    'Software Engineering',
+    'normal'
+  );
+
+  // Activity logs
+  const insertLog = db.prepare(`
+    INSERT INTO activity_logs (student_id, actor_user_id, action_type, description, reference_number)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  insertLog.run(s1, u1, 'registration_draft', 'Created Semester I registration draft with 3 courses', 'REG-2026-104201');
+  insertLog.run(s2, u2, 'registration_approved', 'Semester I registration approved by advisor', 'REG-2026-041901');
+  insertLog.run(s2, u2, 'document_issued', 'Official Registration Slip issued', 'DOC-2026-041901');
+  insertLog.run(s2, u2, 'clearance_started', 'Initiated graduation clearance case', 'CLR-2026-041988');
+
+  return { seeded: true, message: 'Seeded Ethiopian University database successfully' };
+}
+
+// Allow running directly via `node src/db/seed.js`
+if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
+  const result = seedDatabase();
+  console.log(result.message);
+}
