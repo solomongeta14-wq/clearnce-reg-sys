@@ -86,6 +86,7 @@ export function LoginPage() {
             <li><strong>abebe.bikila</strong> — Current student (Draft registration)</li>
             <li><strong>mekdes.tadesse</strong> — Graduating student (Active clearance & slip)</li>
             <li><strong>dawit.haile</strong> — Student with Academic Hold</li>
+            <li><strong>advisor.selam</strong> — Academic Advisor (Password: <code className="font-mono">Staff@2026</code>)</li>
           </ul>
         </div>
       </div>
