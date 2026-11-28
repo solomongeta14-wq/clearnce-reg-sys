@@ -98,6 +98,17 @@ import { ComparisonPage } from './pages/management/ComparisonPage';
 import { OperationalPerformancePage } from './pages/management/OperationalPerformancePage';
 import { ManagementReportsPage } from './pages/management/ManagementReportsPage';
 import { ManagementAnnouncementsPage } from './pages/management/ManagementAnnouncementsPage';
+import { AdmissionsShell } from './components/admissions/AdmissionsShell';
+import { AdmissionsOverviewPage } from './pages/admissions/AdmissionsOverviewPage';
+import { AdmissionBatchesPage } from './pages/admissions/AdmissionBatchesPage';
+import { AdmittedStudentsPage } from './pages/admissions/AdmittedStudentsPage';
+import { OnboardingProgressPage } from './pages/admissions/OnboardingProgressPage';
+import { DocumentVerificationPage } from './pages/admissions/DocumentVerificationPage';
+import { CorrectionRequestsPage } from './pages/admissions/CorrectionRequestsPage';
+import { StudentIdAllocationPage } from './pages/admissions/StudentIdAllocationPage';
+import { ImportHistoryPage } from './pages/admissions/ImportHistoryPage';
+import { AdmissionsReportsPage } from './pages/admissions/AdmissionsReportsPage';
+import { AdmissionsNotificationsPage } from './pages/admissions/AdmissionsNotificationsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -388,6 +399,26 @@ function AppRoutes() {
           <Route path="/management/reports" element={<ManagementReportsPage />} />
           <Route path="/management/announcements" element={<ManagementAnnouncementsPage />} />
           <Route path="*" element={<Navigate to="/management" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'admissions_officer' || user.role === 'admissions_supervisor') {
+    return (
+      <Routes>
+        <Route element={<AdmissionsShell />}>
+          <Route path="/admissions" element={<AdmissionsOverviewPage />} />
+          <Route path="/admissions/batches" element={<AdmissionBatchesPage />} />
+          <Route path="/admissions/students" element={<AdmittedStudentsPage />} />
+          <Route path="/admissions/onboarding" element={<OnboardingProgressPage />} />
+          <Route path="/admissions/documents" element={<DocumentVerificationPage />} />
+          <Route path="/admissions/corrections" element={<CorrectionRequestsPage />} />
+          <Route path="/admissions/id-allocation" element={<StudentIdAllocationPage />} />
+          <Route path="/admissions/imports" element={<ImportHistoryPage />} />
+          <Route path="/admissions/reports" element={<AdmissionsReportsPage />} />
+          <Route path="/admissions/notifications" element={<AdmissionsNotificationsPage />} />
+          <Route path="*" element={<Navigate to="/admissions" replace />} />
         </Route>
       </Routes>
     );
