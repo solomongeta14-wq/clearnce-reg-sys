@@ -271,6 +271,19 @@ router.post('/batches/:id/commit', (req, res) => {
   res.json({ committedCount, batch: db.prepare('SELECT * FROM admission_batches WHERE id = ?').get(batchId) });
 });
 
+router.delete('/batches/:id', (req, res) => {
+  const db = getDb();
+  const batchId = Number(req.params.id);
+  const batch = db.prepare('SELECT * FROM admission_batches WHERE id = ?').get(batchId);
+  if (!batch) return res.status(404).json({ error: 'Admission batch not found' });
+  if (batch.status === 'Committed') {
+    return res.status(400).json({ error: 'Committed batches cannot be deleted' });
+  }
+  db.prepare('DELETE FROM admission_batches WHERE id = ?').run(batchId);
+  logAdmissionsAudit(db, req.user, 'batch_deleted', 'admission_batches', batchId, 'Discarded previewed batch', batch.batch_code);
+  res.json({ deleted: true });
+});
+
 router.get('/students', (req, res) => {
   const db = getDb();
   const intakeYear = req.query.intakeYear ? String(req.query.intakeYear) : '';
