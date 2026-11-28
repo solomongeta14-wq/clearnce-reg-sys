@@ -111,6 +111,27 @@ test('Advisor decision records advisor, timestamp, outcome, and distinguishes re
   assert.ok(recommend.data.registration.advisor_decided_at);
 });
 
+test('Advisor advisees, history, and reports endpoints respect assigned scope', async () => {
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'advisor.selam', password: 'Staff@2026' })
+  });
+  const headers = { Authorization: `Bearer ${login.data.token}` };
+
+  const advisees = await api('/api/advisor/advisees?search=Abebe', { headers });
+  assert.equal(advisees.status, 200);
+  assert.equal(advisees.data.advisees.length, 1);
+  assert.equal(advisees.data.advisees[0].student_id_number, 'ETS-1042/15');
+
+  const history = await api('/api/advisor/history', { headers });
+  assert.equal(history.status, 200);
+  assert.ok(history.data.history.length >= 2);
+
+  const reports = await api('/api/advisor/reports', { headers });
+  assert.equal(reports.status, 200);
+  assert.ok(reports.data.byProgram.length >= 1);
+});
+
 test.after(() => {
   server.close();
   closeDb();
