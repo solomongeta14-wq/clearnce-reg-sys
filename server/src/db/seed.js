@@ -41,6 +41,7 @@ export function seedDatabase(db = getDb()) {
   insertUser.run('fin.supervisor', 'finance.supervisor@eu.edu.et', staffPass, 'finance_supervisor', 'Finance Office', 'Main Campus', 'en');
   const dormOfficer = insertUser.run('dorm.officer', 'dormitory.officer@eu.edu.et', staffPass, 'dormitory_officer', 'Student Residence', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('dorm.supervisor', 'residence.supervisor@eu.edu.et', staffPass, 'residence_supervisor', 'Student Residence', 'Main Campus', 'en');
+  const propOfficer = insertUser.run('prop.officer', 'property.officer@eu.edu.et', staffPass, 'property_officer', 'Central Property & Store', 'Main Campus', 'en').lastInsertRowid;
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -332,6 +333,19 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'Dormitory Inspection Pending', 'Yonas Bekele (ETS-1305/15) requested dormitory clearance CLR-2026-130599 (Block 04, Room 112).', 'clearance', '/dormitory/inspections')
   `).run(dormOfficer);
+
+  // Property & Store assigned assets (procurement fields restricted from officer API responses)
+  const insertAsset = db.prepare(`
+    INSERT INTO property_assets (student_id, asset_tag, item_description, category, issue_date, return_status, condition_notes, unit_cost, procurement_vendor)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  insertAsset.run(s5, 'AST-LAB-4401', 'Digital Multimeter Fluke 115', 'Lab Equipment', '2026-03-12', 'Assigned', 'Issued for Embedded Systems Lab', 14500.0, 'EthioTech Supplies PLC');
+  insertAsset.run(s3, 'AST-LAB-3109', 'Tektronix Digital Oscilloscope TBS1052B', 'Lab Equipment', '2026-02-04', 'Missing', 'Unreturned from Semester II 2025/2026', 68000.0, 'Addis Scientific Instruments');
+
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'Property Return Verification Required', 'Yonas Bekele (ETS-1305/15) has 1 assigned lab asset (AST-LAB-4401) for CLR-2026-130599.', 'clearance', '/property/verification')
+  `).run(propOfficer);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
