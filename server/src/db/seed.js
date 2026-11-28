@@ -39,6 +39,8 @@ export function seedDatabase(db = getDb()) {
   insertUser.run('lib.supervisor', 'library.supervisor@eu.edu.et', staffPass, 'library_supervisor', 'Main Library', 'Main Campus', 'en');
   const finOfficer = insertUser.run('fin.officer', 'finance.officer@eu.edu.et', staffPass, 'finance_officer', 'Finance Office', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('fin.supervisor', 'finance.supervisor@eu.edu.et', staffPass, 'finance_supervisor', 'Finance Office', 'Main Campus', 'en');
+  const dormOfficer = insertUser.run('dorm.officer', 'dormitory.officer@eu.edu.et', staffPass, 'dormitory_officer', 'Student Residence', 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('dorm.supervisor', 'residence.supervisor@eu.edu.et', staffPass, 'residence_supervisor', 'Student Residence', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -317,6 +319,19 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'Payment Verification Pending', 'Yonas Bekele (ETS-1305/15) submitted TXN-CBE-2026-99412 (2500 ETB) for clearance CLR-2026-130599.', 'clearance', '/finance/payments')
   `).run(finOfficer);
+
+  // Dormitory allocations for Mekdes (Block 12) and Yonas (Block 04)
+  const insertDorm = db.prepare(`
+    INSERT INTO dormitory_allocations (student_id, campus, residence_block, room_number, bed_number, key_code, key_returned, property_returned, inspection_status)
+    VALUES (?, 'Main Campus', ?, ?, ?, ?, 0, 0, 'Pending')
+  `);
+  insertDorm.run(s2, 'Block 12 - Female Residence', '204', 'B2', 'KEY-B12-204');
+  insertDorm.run(s5, 'Block 04 - Male Residence', '112', 'A1', 'KEY-B04-112');
+
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'Dormitory Inspection Pending', 'Yonas Bekele (ETS-1305/15) requested dormitory clearance CLR-2026-130599 (Block 04, Room 112).', 'clearance', '/dormitory/inspections')
+  `).run(dormOfficer);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
