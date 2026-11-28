@@ -13,3 +13,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, My Advisees, Pending Course Approvals, Student Academic Records, Advising Notes (private/staff-restricted), Registration History, Notifications, Reports (Authorized Scope), Profile / Logout.
 3. **Department Head Dashboard** (Department Heads)
    - Dashboard, Department Students, Registration Approvals, Course Offerings, Academic Calendar, Clearance Reviews, Department Reports (with CSV export), Staff / Advisor Assignments, Notifications, Settings / Logout.
+4. **Registrar Dashboard** (Registrar Officers & Registrar Managers)
+   - Dashboard, Student Records, Admissions / Onboarding, Semester Registration, Registration Approvals (with Manager-only manual override), Academic Calendar, Clearance Management (with Manager-only final certification), Graduation Eligibility, Documents & Certificates, Reports & Analytics, Audit History.
