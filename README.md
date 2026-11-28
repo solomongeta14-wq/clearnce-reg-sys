@@ -21,3 +21,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, Financial Clearance Requests, Pending Verification, Outstanding Balances (Authorized), Payment Verification, Action Required, Cleared Records, Reports (with CSV export), Audit / Activity.
 7. **Dormitory Clearance Dashboard** (Dormitory Officers & Residence Supervisors)
    - Dashboard, Clearance Requests, Room / Residence Records (Authorized), Pending Inspections, Key / Property Return, Action Required, Cleared Students, Reports, Staff Assignments (Supervisor).
+8. **Property & Store Clearance Dashboard** (Property & Store Officers)
+   - Dashboard, Clearance Requests, Assigned Items, Return Verification, Missing / Damaged Items, Action Required, Cleared Records, Inventory Integration, Reports.
