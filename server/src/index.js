@@ -12,6 +12,7 @@ import notificationsRoutes from './routes/notifications.routes.js';
 import supportRoutes from './routes/support.routes.js';
 import advisorRoutes from './routes/advisor.routes.js';
 import departmentRoutes from './routes/department.routes.js';
+import registrarRoutes from './routes/registrar.routes.js';
 
 export function createApp() {
   const db = getDb();
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/student/support', supportRoutes);
   app.use('/api/advisor', advisorRoutes);
   app.use('/api/department', departmentRoutes);
+  app.use('/api/registrar', registrarRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);
