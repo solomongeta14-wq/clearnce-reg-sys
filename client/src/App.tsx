@@ -45,6 +45,12 @@ import { GraduationEligibilityPage } from './pages/registrar/GraduationEligibili
 import { RegistrarDocumentsPage } from './pages/registrar/RegistrarDocumentsPage';
 import { RegistrarReportsPage } from './pages/registrar/RegistrarReportsPage';
 import { AuditHistoryPage } from './pages/registrar/AuditHistoryPage';
+import { LibraryShell } from './components/library/LibraryShell';
+import { LibraryOverviewPage } from './pages/library/LibraryOverviewPage';
+import { LibraryTaskQueuePage } from './pages/library/LibraryTaskQueuePage';
+import { LibraryObligationsPage } from './pages/library/LibraryObligationsPage';
+import { LibraryReportsPage } from './pages/library/LibraryReportsPage';
+import { LibraryAssignmentsPage } from './pages/library/LibraryAssignmentsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -121,6 +127,37 @@ function AppRoutes() {
           <Route path="/registrar/audit" element={<AuditHistoryPage />} />
           <Route path="/registrar/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/registrar" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'library_officer' || user.role === 'library_supervisor') {
+    return (
+      <Routes>
+        <Route element={<LibraryShell />}>
+          <Route path="/library" element={<LibraryOverviewPage />} />
+          <Route
+            path="/library/requests"
+            element={<LibraryTaskQueuePage title="New Clearance Requests" subtitle="Incoming library clearance requests awaiting initial review." defaultStatus="Pending" />}
+          />
+          <Route
+            path="/library/pending"
+            element={<LibraryTaskQueuePage title="Pending Reviews" subtitle="Verify obligations and evidence for pending library clearance tasks." defaultStatus="" />}
+          />
+          <Route
+            path="/library/action-required"
+            element={<LibraryTaskQueuePage title="Action Required" subtitle="Students notified to return books or settle fines." defaultStatus="Query" />}
+          />
+          <Route
+            path="/library/cleared"
+            element={<LibraryTaskQueuePage title="Cleared Students" subtitle="Completed library clearance verifications." defaultStatus="Approved" />}
+          />
+          <Route path="/library/obligations" element={<LibraryObligationsPage />} />
+          <Route path="/library/reports" element={<LibraryReportsPage />} />
+          <Route path="/library/assignments" element={<LibraryAssignmentsPage />} />
+          <Route path="/library/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/library" replace />} />
         </Route>
       </Routes>
     );
