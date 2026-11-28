@@ -1,0 +1,11 @@
+# Ethiopian University Online Registration & Clearance Management System
+
+A unified, role-based academic registration and clearance platform for Ethiopian Universities.
+
+## Architecture
+- **Shared Platform Backend (`server/`)**: Node.js + Express + `node:sqlite`, enforcing server-side RBAC, ownership checks, reference number generation, and audit/activity logging.
+- **Shared Frontend (`client/`)**: React + TypeScript + Vite + Tailwind CSS with English/Amharic i18n support, responsive sidebar/topbar shell, and role-specific dashboard modules.
+
+## Modules
+1. **Student Dashboard** (Current & Graduating Students)
+   - Dashboard Overview, My Profile, Academic Records, Semester Registration, Course Registration, My Timetable, My Clearance, Documents & Certificates, Notifications, Help & Support, Settings / Logout.
