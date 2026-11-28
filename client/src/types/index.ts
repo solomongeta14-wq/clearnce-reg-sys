@@ -4,7 +4,7 @@ export interface User {
   id: number;
   username: string;
   email: string;
-  role: 'student' | 'advisor' | 'department_head' | 'registrar' | 'clearance_officer' | 'admin';
+  role: 'student' | 'advisor' | 'department_head' | 'registrar' | 'registrar_manager' | 'clearance_officer' | 'admin';
   department?: string | null;
   campus?: string | null;
   languagePref: Language;

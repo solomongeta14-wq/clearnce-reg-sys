@@ -28,11 +28,13 @@ export function seedDatabase(db = getDb()) {
   const u3 = insertUser.run('dawit.haile', 'dawit.haile@eu.edu.et', defaultPass, 'student', 'Electrical Engineering', 'Main Campus', 'en').lastInsertRowid;
   const u4 = insertUser.run('hana.girma', 'hana.girma@eu.edu.et', defaultPass, 'student', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
   const u5 = insertUser.run('yonas.bekele', 'yonas.bekele@eu.edu.et', defaultPass, 'student', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const u6 = insertUser.run('bereket.tesfaye', 'bereket.tesfaye@eu.edu.et', defaultPass, 'student', 'Computer Science', 'Main Campus', 'en').lastInsertRowid;
   const adv1 = insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
   const adv2 = insertUser.run('advisor.bereket', 'bereket.tadesse@eu.edu.et', staffPass, 'advisor', 'Electrical Engineering', 'Main Campus', 'en').lastInsertRowid;
   const headSe = insertUser.run('head.se', 'se.head@eu.edu.et', staffPass, 'department_head', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('head.cs', 'cs.head@eu.edu.et', staffPass, 'department_head', 'Computer Science', 'Main Campus', 'en');
-  insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', null, 'Main Campus', 'en');
+  const regOfficer = insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', null, 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('registrar.manager', 'manager.registrar@eu.edu.et', staffPass, 'registrar_manager', null, 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -88,6 +90,17 @@ export function seedDatabase(db = getDb()) {
     'Bekele Tadesse', '+251 911 223 344', 'Nifas Silk Sub-city, Woreda 02, Addis Ababa',
     0, 'Clearance is only open to graduating students or approved withdrawal/transfer cases.'
   ).lastInsertRowid;
+
+  const s6 = insertStudent.run(
+    u6, 'ETS-0388/13', 'Bereket Tesfaye', 'በረከት ተስፋዬ',
+    'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science',
+    'Regular', 5, 'graduating', 'Graduating', null,
+    3.71, 144, '+251 966 778 899', 'bereket.t@gmail.com',
+    'Tesfaye Desta', '+251 911 554 433', 'Lideta Sub-city, Woreda 04, Addis Ababa',
+    1, null
+  ).lastInsertRowid;
+
+  db.prepare(`UPDATE students SET graduation_status = 'Eligible for Review' WHERE id IN (?, ?)`).run(s2, s6);
 
   // Assign advisees to advisors (enforces strict advisor scope on server)
   const insertAssign = db.prepare(`
@@ -207,6 +220,49 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'Registration Awaiting Department Action', 'Yonas Bekele (ETS-1305/15) registration was recommended by advisor and awaits department review.', 'registration', '/department/approvals')
   `).run(headSe);
+
+  // Department Approved registration for Bereket Tesfaye (awaiting final Registrar approval)
+  const reg6 = db.prepare(`
+    INSERT INTO semester_registrations (
+      reference_number, student_id, term_id, status,
+      advisor_decision, advisor_decided_by, advisor_decided_at,
+      dept_decision, dept_decided_by, dept_decided_at, dept_comment, submitted_at
+    ) VALUES (?, ?, ?, 'Department Approved', 'Recommended', ?, datetime('now', '-2 days'), 'Approved', ?, datetime('now', '-1 day'), 'Department approved for graduating semester.', datetime('now', '-3 days'))
+  `).run('REG-2026-038801', s6, termId, adv1, headSe).lastInsertRowid;
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg6, sec6, c6);
+
+  // Clearance case for Bereket Tesfaye where all 5 non-registrar offices are Approved and REG is Pending
+  const clr6 = db.prepare(`
+    INSERT INTO clearance_cases (reference_number, student_id, term_id, reason, status)
+    VALUES (?, ?, ?, 'Graduation Clearance - Class of 2027', 'In Progress')
+  `).run('CLR-2026-038899', s6, termId).lastInsertRowid;
+  for (const office of universityConfig.clearanceOffices) {
+    const isReg = office.code === 'REG';
+    insertTask.run(
+      clr6,
+      office.code,
+      office.name,
+      office.nameAm,
+      office.order,
+      isReg ? 'Pending' : 'Approved',
+      null,
+      isReg ? 'Awaiting final Registrar certification' : 'Cleared'
+    );
+  }
+
+  // Admissions / Onboarding queue
+  const insertAdm = db.prepare(`
+    INSERT INTO admissions_onboarding (reference_number, full_name, full_name_am, email, department, faculty, program, admission_type, verification_status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  insertAdm.run('ADM-2026-880101', 'Selamawit Bekele', 'ሰላማዊት በቀለ', 'selamawit.b@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', 'Pending');
+  insertAdm.run('ADM-2026-880102', 'Natnael Kebede', 'ናትናኤል ከበደ', 'natnael.k@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', 'Pending');
+
+  // Initial audit event
+  db.prepare(`
+    INSERT INTO audit_events (actor_user_id, actor_role, action_type, target_type, target_id, reason, reference_number)
+    VALUES (?, 'registrar', 'system_init', 'academic_term', ?, 'Opened 2026/2027 Semester I registration window', 'TERM-2026-1')
+  `).run(regOfficer, termId);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
