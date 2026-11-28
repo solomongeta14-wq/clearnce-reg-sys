@@ -45,6 +45,7 @@ export function seedDatabase(db = getDb()) {
   const saOfficer = insertUser.run('sa.officer', 'sa.officer@eu.edu.et', staffPass, 'student_affairs_officer', 'Student Affairs & Services', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('sa.supervisor', 'sa.supervisor@eu.edu.et', staffPass, 'student_affairs_supervisor', 'Student Affairs & Services', 'Main Campus', 'en');
   insertUser.run('sys.admin', 'admin@eu.edu.et', hashPassword('Admin@2026'), 'admin', 'ICT Directorate', 'Main Campus', 'en');
+  insertUser.run('uni.president', 'leadership@eu.edu.et', staffPass, 'management', 'University Leadership', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
