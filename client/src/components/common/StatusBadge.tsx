@@ -19,6 +19,8 @@ const STATUS_STYLES: Record<string, string> = {
   Returned: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Settled: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Verified: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Passed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'Issue Flagged': 'bg-rose-50 text-rose-700 border-rose-200',
   'Payment Submitted': 'bg-blue-50 text-blue-700 border-blue-200',
   'Balance Due': 'bg-rose-50 text-rose-700 border-rose-200',
   'Not Applicable': 'bg-slate-100 text-slate-700 border-slate-200',
