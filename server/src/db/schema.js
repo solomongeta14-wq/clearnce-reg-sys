@@ -9,7 +9,7 @@ export function initializeSchema(db) {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'clearance_officer', 'admin')),
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'clearance_officer', 'admin')),
       department TEXT,
       campus TEXT DEFAULT 'Main Campus',
       language_pref TEXT NOT NULL DEFAULT 'en',
@@ -278,6 +278,33 @@ export function initializeSchema(db) {
       status TEXT NOT NULL DEFAULT 'Outstanding' CHECK (status IN ('Outstanding', 'Returned', 'Settled')),
       verified_by INTEGER REFERENCES users(id),
       verified_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS financial_accounts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL UNIQUE REFERENCES students(id) ON DELETE CASCADE,
+      accounting_period TEXT NOT NULL DEFAULT 'FY 2026/2027',
+      tuition_balance REAL NOT NULL DEFAULT 0,
+      cost_sharing_balance REAL NOT NULL DEFAULT 0,
+      other_fees_balance REAL NOT NULL DEFAULT 0,
+      total_outstanding REAL NOT NULL DEFAULT 0,
+      account_status TEXT NOT NULL DEFAULT 'Cleared' CHECK (account_status IN ('Cleared', 'Balance Due', 'Payment Submitted')),
+      last_verified_by INTEGER REFERENCES users(id),
+      last_verified_at TEXT,
+      notes TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS financial_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      transaction_reference TEXT NOT NULL UNIQUE,
+      amount REAL NOT NULL,
+      payment_channel TEXT NOT NULL,
+      verification_status TEXT NOT NULL DEFAULT 'Pending' CHECK (verification_status IN ('Pending', 'Verified', 'Rejected')),
+      verified_by INTEGER REFERENCES users(id),
+      verified_at TEXT,
+      notes TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
