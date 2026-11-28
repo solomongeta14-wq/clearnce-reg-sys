@@ -25,3 +25,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, Clearance Requests, Assigned Items, Return Verification, Missing / Damaged Items, Action Required, Cleared Records, Inventory Integration, Reports.
 9. **Student Affairs Dashboard** (Student Affairs Officers & Supervisors)
    - Dashboard, Clearance Requests, Pending Reviews, Action Required, Student Service Records (Restricted), Case Referrals, Completed Tasks, Reports, Notifications.
+10. **System Administrator Dashboard** (System Administrators)
+   - Dashboard, User Management, Roles & Permissions, University Structure, Academic Configuration, Clearance Workflow Templates, Notification Settings, Integrations, Import / Export Tools (Preview & Commit), Audit Logs, System Health, Backup Status, Settings.
