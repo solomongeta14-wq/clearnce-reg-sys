@@ -10,7 +10,15 @@ export const en = {
     documents: 'Documents & Certificates',
     notifications: 'Notifications',
     support: 'Help & Support',
-    settings: 'Settings / Logout'
+    settings: 'Settings / Logout',
+    advisorDashboard: 'Dashboard',
+    advisorAdvisees: 'My Advisees',
+    advisorApprovals: 'Pending Course Approvals',
+    advisorRecords: 'Student Academic Records',
+    advisorNotes: 'Advising Notes',
+    advisorHistory: 'Registration History',
+    advisorReports: 'Reports (Authorized Scope)',
+    advisorProfile: 'Profile / Logout'
   },
   topbar: {
     academicYear: 'Academic Year',
