@@ -9,7 +9,7 @@ export function initializeSchema(db) {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'clearance_officer', 'admin')),
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'clearance_officer', 'admin')),
       department TEXT,
       campus TEXT DEFAULT 'Main Campus',
       language_pref TEXT NOT NULL DEFAULT 'en',
@@ -40,6 +40,7 @@ export function initializeSchema(db) {
       address TEXT,
       is_clearance_eligible INTEGER NOT NULL DEFAULT 0,
       clearance_ineligible_reason TEXT,
+      graduation_status TEXT NOT NULL DEFAULT 'Not Eligible' CHECK (graduation_status IN ('Not Eligible', 'Eligible for Review', 'Approved for Graduation', 'Deferred')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -109,6 +110,9 @@ export function initializeSchema(db) {
       dept_decision TEXT CHECK (dept_decision IN ('Approved', 'Returned')),
       dept_decided_by INTEGER REFERENCES users(id),
       dept_decided_at TEXT,
+      registrar_approved_by INTEGER REFERENCES users(id),
+      registrar_approved_at TEXT,
+      manual_override_reason TEXT,
       submitted_at TEXT,
       approved_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -241,6 +245,34 @@ export function initializeSchema(db) {
       staff_reply TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS admissions_onboarding (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      full_name TEXT NOT NULL,
+      full_name_am TEXT NOT NULL,
+      email TEXT NOT NULL,
+      department TEXT NOT NULL,
+      faculty TEXT NOT NULL,
+      program TEXT NOT NULL,
+      admission_type TEXT NOT NULL DEFAULT 'Regular',
+      verification_status TEXT NOT NULL DEFAULT 'Pending' CHECK (verification_status IN ('Pending', 'Verified', 'Rejected')),
+      verified_by INTEGER REFERENCES users(id),
+      verified_at TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_user_id INTEGER NOT NULL REFERENCES users(id),
+      actor_role TEXT NOT NULL,
+      action_type TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id INTEGER,
+      reason TEXT,
+      reference_number TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
 }
