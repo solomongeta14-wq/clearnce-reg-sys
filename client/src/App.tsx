@@ -64,6 +64,12 @@ import { DormitoryQueuePage } from './pages/dormitory/DormitoryQueuePage';
 import { ResidenceRecordsPage } from './pages/dormitory/ResidenceRecordsPage';
 import { DormitoryReportsPage } from './pages/dormitory/DormitoryReportsPage';
 import { DormitoryAssignmentsPage } from './pages/dormitory/DormitoryAssignmentsPage';
+import { PropertyShell } from './components/property/PropertyShell';
+import { PropertyOverviewPage } from './pages/property/PropertyOverviewPage';
+import { PropertyQueuePage } from './pages/property/PropertyQueuePage';
+import { AssignedItemsPage } from './pages/property/AssignedItemsPage';
+import { InventoryIntegrationPage } from './pages/property/InventoryIntegrationPage';
+import { PropertyReportsPage } from './pages/property/PropertyReportsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -238,6 +244,50 @@ function AppRoutes() {
           <Route path="/dormitory/assignments" element={<DormitoryAssignmentsPage />} />
           <Route path="/dormitory/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/dormitory" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'property_officer') {
+    return (
+      <Routes>
+        <Route element={<PropertyShell />}>
+          <Route path="/property" element={<PropertyOverviewPage />} />
+          <Route
+            path="/property/requests"
+            element={<PropertyQueuePage title="Clearance Requests" subtitle="Student property clearance requests." defaultStatus="" />}
+          />
+          <Route
+            path="/property/items"
+            element={<AssignedItemsPage title="Assigned Items" subtitle="Search university-owned assets assigned to students." />}
+          />
+          <Route
+            path="/property/verification"
+            element={<PropertyQueuePage title="Return Verification" subtitle="Verify equipment returns and record condition notes." defaultStatus="Pending" />}
+          />
+          <Route
+            path="/property/discrepancies"
+            element={
+              <AssignedItemsPage
+                title="Missing / Damaged Items"
+                subtitle="Unresolved missing, damaged, or action-required asset records."
+                filterStatuses={['Missing', 'Damaged', 'Action Required']}
+              />
+            }
+          />
+          <Route
+            path="/property/action-required"
+            element={<PropertyQueuePage title="Action Required" subtitle="Students notified to resolve property obligations." defaultStatus="Query" />}
+          />
+          <Route
+            path="/property/cleared"
+            element={<PropertyQueuePage title="Cleared Records" subtitle="Completed property & store clearances." defaultStatus="Approved" />}
+          />
+          <Route path="/property/inventory" element={<InventoryIntegrationPage />} />
+          <Route path="/property/reports" element={<PropertyReportsPage />} />
+          <Route path="/property/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/property" replace />} />
         </Route>
       </Routes>
     );
