@@ -42,6 +42,8 @@ export function seedDatabase(db = getDb()) {
   const dormOfficer = insertUser.run('dorm.officer', 'dormitory.officer@eu.edu.et', staffPass, 'dormitory_officer', 'Student Residence', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('dorm.supervisor', 'residence.supervisor@eu.edu.et', staffPass, 'residence_supervisor', 'Student Residence', 'Main Campus', 'en');
   const propOfficer = insertUser.run('prop.officer', 'property.officer@eu.edu.et', staffPass, 'property_officer', 'Central Property & Store', 'Main Campus', 'en').lastInsertRowid;
+  const saOfficer = insertUser.run('sa.officer', 'sa.officer@eu.edu.et', staffPass, 'student_affairs_officer', 'Student Affairs & Services', 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('sa.supervisor', 'sa.supervisor@eu.edu.et', staffPass, 'student_affairs_supervisor', 'Student Affairs & Services', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -346,6 +348,17 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'Property Return Verification Required', 'Yonas Bekele (ETS-1305/15) has 1 assigned lab asset (AST-LAB-4401) for CLR-2026-130599.', 'clearance', '/property/verification')
   `).run(propOfficer);
+
+  // Student Affairs restricted service records
+  db.prepare(`
+    INSERT INTO student_affairs_records (student_id, service_category, summary, confidential_notes, id_card_returned, club_handover_done, service_status)
+    VALUES (?, 'ID Card & Union', 'Student ID card and Robotics Club coordinator handover pending.', 'Confidential internal note: verify club key handover with Dean of Students.', 0, 0, 'Active')
+  `).run(s5);
+
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'Student Affairs Clearance Pending', 'Yonas Bekele (ETS-1305/15) requires Student Affairs clearance verification for CLR-2026-130599.', 'clearance', '/student-affairs/pending')
+  `).run(saOfficer);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
