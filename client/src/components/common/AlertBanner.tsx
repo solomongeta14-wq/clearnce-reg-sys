@@ -23,7 +23,7 @@ const ICONS = {
 export function AlertBanner({ variant = 'info', title, message }: AlertBannerProps) {
   const Icon = ICONS[variant];
   return (
-    <div className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${STYLES[variant]}`}>
+    <div className={`animate-fade-in-up flex items-start gap-3 rounded-xl border p-4 text-sm shadow-xs ${STYLES[variant]}`}>
       <Icon className="mt-0.5 h-5 w-5 shrink-0" />
       <div>
         {title && <p className="font-semibold">{title}</p>}
