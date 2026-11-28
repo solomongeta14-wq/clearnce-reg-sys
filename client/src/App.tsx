@@ -70,6 +70,12 @@ import { PropertyQueuePage } from './pages/property/PropertyQueuePage';
 import { AssignedItemsPage } from './pages/property/AssignedItemsPage';
 import { InventoryIntegrationPage } from './pages/property/InventoryIntegrationPage';
 import { PropertyReportsPage } from './pages/property/PropertyReportsPage';
+import { StudentAffairsShell } from './components/studentAffairs/StudentAffairsShell';
+import { StudentAffairsOverviewPage } from './pages/studentAffairs/StudentAffairsOverviewPage';
+import { StudentAffairsQueuePage } from './pages/studentAffairs/StudentAffairsQueuePage';
+import { ServiceRecordsPage } from './pages/studentAffairs/ServiceRecordsPage';
+import { CaseReferralsPage } from './pages/studentAffairs/CaseReferralsPage';
+import { StudentAffairsReportsPage } from './pages/studentAffairs/StudentAffairsReportsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -288,6 +294,37 @@ function AppRoutes() {
           <Route path="/property/reports" element={<PropertyReportsPage />} />
           <Route path="/property/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/property" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'student_affairs_officer' || user.role === 'student_affairs_supervisor') {
+    return (
+      <Routes>
+        <Route element={<StudentAffairsShell />}>
+          <Route path="/student-affairs" element={<StudentAffairsOverviewPage />} />
+          <Route
+            path="/student-affairs/requests"
+            element={<StudentAffairsQueuePage title="Clearance Requests" subtitle="Incoming Student Affairs clearance tasks." defaultStatus="" />}
+          />
+          <Route
+            path="/student-affairs/pending"
+            element={<StudentAffairsQueuePage title="Pending Reviews" subtitle="Verify Student Affairs requirements and record confidential notes." defaultStatus="Pending" />}
+          />
+          <Route
+            path="/student-affairs/action-required"
+            element={<StudentAffairsQueuePage title="Action Required" subtitle="Students notified for additional Student Affairs follow-up." defaultStatus="Query" />}
+          />
+          <Route path="/student-affairs/records" element={<ServiceRecordsPage />} />
+          <Route path="/student-affairs/referrals" element={<CaseReferralsPage />} />
+          <Route
+            path="/student-affairs/completed"
+            element={<StudentAffairsQueuePage title="Completed Tasks" subtitle="Completed Student Affairs clearance tasks." defaultStatus="Approved" />}
+          />
+          <Route path="/student-affairs/reports" element={<StudentAffairsReportsPage />} />
+          <Route path="/student-affairs/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/student-affairs" replace />} />
         </Route>
       </Routes>
     );
