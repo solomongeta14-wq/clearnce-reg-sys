@@ -89,6 +89,7 @@ export function LoginPage() {
             <li><strong>advisor.selam</strong> — Academic Advisor (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>head.se</strong> / <strong>head.cs</strong> — Department Head (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>registrar.kifle</strong> / <strong>registrar.manager</strong> — Registrar (Password: <code className="font-mono">Staff@2026</code>)</li>
+            <li><strong>lib.officer</strong> / <strong>lib.supervisor</strong> — Library Clearance (Password: <code className="font-mono">Staff@2026</code>)</li>
           </ul>
         </div>
       </div>
