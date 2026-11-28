@@ -18,7 +18,8 @@ interface NotificationItem {
 
 export function NotificationsPage() {
   const { t } = useI18n();
-  const { refreshUnread } = useOutletContext<{ refreshUnread: () => Promise<void> }>();
+  const outletCtx = useOutletContext<{ refreshUnread?: () => Promise<void>; refreshCounts?: () => Promise<void> } | null>();
+  const refreshUnread = outletCtx?.refreshUnread || outletCtx?.refreshCounts || (async () => {});
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
