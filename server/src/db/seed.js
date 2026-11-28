@@ -299,7 +299,7 @@ export function seedDatabase(db = getDb()) {
   `);
   const adm1 = insertAdm.run(batch1, '2026/2027', 'ADM-2026-880101', 'Selamawit Bekele', 'ሰላማዊት በቀለ', 'selamawit.b@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-26T09:00:00Z', 'Submitted', 'Submitted', 'Pending', 0, null, null, null, null, null, null, null, null).lastInsertRowid;
   insertAdm.run(batch2, '2026/2027', 'ADM-2026-880102', 'Natnael Kebede', 'ናትናኤል ከበደ', 'natnael.k@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', '2026-11-27T10:00:00Z', 'In Progress', 'Submitted', 'Pending', 0, null, null, null, null, null, null, null, null);
-  const adm3 = insertAdm.run(batch1, '2026/2027', 'ADM-2026-880103', 'Dawit Haile', 'ዳዊት ኃይሌ', 'dawit.h@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-25T08:30:00Z', 'Correction Required', 'Correction Requested', 'Pending', 0, null, null, null, null, null, null, null, 'Grade 12 transcript scan is blurry');
+  const adm3 = insertAdm.run(batch1, '2026/2027', 'ADM-2026-880103', 'Dawit Haile', 'ዳዊት ኃይሌ', 'dawit.h@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-25T08:30:00Z', 'Correction Required', 'Correction Requested', 'Pending', 0, null, null, null, null, null, null, null, 'Grade 12 transcript scan is blurry').lastInsertRowid;
   insertAdm.run(batch1, '2026/2027', 'ADM-2026-880104', 'Tigist Lemma', 'ትግስት ለማ', 'tigist.l@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-24T11:00:00Z', 'Ready for Activation', 'Verified', 'Verified', 0, 'ETS-2101/19', admSupervisor, '2026-11-27T14:00:00Z', null, null, admOfficer, '2026-11-26T15:00:00Z', 'All onboarding documents verified');
   insertAdm.run(batch2, '2026/2027', 'ADM-2026-880105', 'Bereket Tadesse', 'በረከት ታደሰ', 'bereket.t@eu.edu.et', 'Computer Science', 'College of Computing & Informatics', 'BSc in Computer Science', 'Extension', null, 'Not Invited', 'Not Submitted', 'Pending', 1, null, null, null, null, null, null, null, 'Flagged for duplicate check against previous intake');
   insertAdm.run(batch1, '2026/2027', 'ADM-2026-880106', 'Hanna Girma', 'ሐና ግርማ', 'hanna.g@eu.edu.et', 'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering', 'Regular', '2026-11-23T09:00:00Z', 'Activated', 'Verified', 'Verified', 0, 'ETS-2100/19', admSupervisor, '2026-11-25T10:00:00Z', '2026-11-26T16:00:00Z', admSupervisor, admOfficer, '2026-11-24T14:00:00Z', 'Activated and handed off to Registrar');
@@ -311,9 +311,9 @@ export function seedDatabase(db = getDb()) {
 
   // Seed notification for adm1 / admissions staff
   db.prepare(`
-    INSERT INTO notifications (user_id, title, message, type)
+    INSERT INTO notifications (user_id, title, message, category)
     VALUES (?, ?, ?, ?)
-  `).run(admOfficer, 'New Onboarding Documents Submitted', `Admission ${adm1} (ADM-2026-880101) submitted onboarding documents for verification.`, 'info');
+  `).run(admOfficer, 'New Onboarding Documents Submitted', `Admission ${adm1} (ADM-2026-880101) submitted onboarding documents for verification.`, 'admissions');
 
   // Initial audit event
   db.prepare(`
