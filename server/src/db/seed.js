@@ -19,17 +19,20 @@ export function seedDatabase(db = getDb()) {
   const staffPass = hashPassword('Staff@2026');
 
   const insertUser = db.prepare(
-    `INSERT INTO users (username, email, password_hash, role, language_pref)
-     VALUES (?, ?, ?, ?, ?)`
+    `INSERT INTO users (username, email, password_hash, role, department, campus, language_pref)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
 
-  const u1 = insertUser.run('abebe.bikila', 'abebe.bikila@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
-  const u2 = insertUser.run('mekdes.tadesse', 'mekdes.tadesse@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
-  const u3 = insertUser.run('dawit.haile', 'dawit.haile@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
-  const u4 = insertUser.run('hana.girma', 'hana.girma@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
-  const adv1 = insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'en').lastInsertRowid;
-  const adv2 = insertUser.run('advisor.bereket', 'bereket.tadesse@eu.edu.et', staffPass, 'advisor', 'en').lastInsertRowid;
-  insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', 'en');
+  const u1 = insertUser.run('abebe.bikila', 'abebe.bikila@eu.edu.et', defaultPass, 'student', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const u2 = insertUser.run('mekdes.tadesse', 'mekdes.tadesse@eu.edu.et', defaultPass, 'student', 'Computer Science', 'Main Campus', 'en').lastInsertRowid;
+  const u3 = insertUser.run('dawit.haile', 'dawit.haile@eu.edu.et', defaultPass, 'student', 'Electrical Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const u4 = insertUser.run('hana.girma', 'hana.girma@eu.edu.et', defaultPass, 'student', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const u5 = insertUser.run('yonas.bekele', 'yonas.bekele@eu.edu.et', defaultPass, 'student', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const adv1 = insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const adv2 = insertUser.run('advisor.bereket', 'bereket.tadesse@eu.edu.et', staffPass, 'advisor', 'Electrical Engineering', 'Main Campus', 'en').lastInsertRowid;
+  const headSe = insertUser.run('head.se', 'se.head@eu.edu.et', staffPass, 'department_head', 'Software Engineering', 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('head.cs', 'cs.head@eu.edu.et', staffPass, 'department_head', 'Computer Science', 'Main Campus', 'en');
+  insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', null, 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -74,6 +77,15 @@ export function seedDatabase(db = getDb()) {
     'Regular', 3, 'current', 'Good Standing', null,
     3.48, 80, '+251 944 556 677', 'hana.girma@gmail.com',
     'Girma Bekele', '+251 911 334 455', 'Kirkos Sub-city, Woreda 05, Addis Ababa',
+    0, 'Clearance is only open to graduating students or approved withdrawal/transfer cases.'
+  ).lastInsertRowid;
+
+  const s5 = insertStudent.run(
+    u5, 'ETS-1305/15', 'Yonas Bekele', 'ዮናስ በቀለ',
+    'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering',
+    'Regular', 3, 'current', 'Good Standing', null,
+    3.31, 78, '+251 955 667 788', 'yonas.bekele@gmail.com',
+    'Bekele Tadesse', '+251 911 223 344', 'Nifas Silk Sub-city, Woreda 02, Addis Ababa',
     0, 'Clearance is only open to graduating students or approved withdrawal/transfer cases.'
   ).lastInsertRowid;
 
@@ -176,6 +188,25 @@ export function seedDatabase(db = getDb()) {
   db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec2, c2);
   db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec3, c3);
   db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec5, c5);
+
+  // Advisor Recommended registration for Yonas Bekele (awaiting Department Head action)
+  const reg5 = db.prepare(`
+    INSERT INTO semester_registrations (
+      reference_number, student_id, term_id, status,
+      advisor_decision, advisor_decided_by, advisor_decided_at, advisor_comment, submitted_at
+    ) VALUES (?, ?, ?, 'Advisor Recommended', 'Recommended', ?, datetime('now', '-1 day'), 'Recommended by advisor for department approval.', datetime('now', '-2 days'))
+  `).run('REG-2026-130501', s5, termId, adv1).lastInsertRowid;
+
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg5, sec1, c1);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg5, sec2, c2);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg5, sec3, c3);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg5, sec5, c5);
+
+  // Notification for Department Head
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'Registration Awaiting Department Action', 'Yonas Bekele (ETS-1305/15) registration was recommended by advisor and awaits department review.', 'registration', '/department/approvals')
+  `).run(headSe);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
