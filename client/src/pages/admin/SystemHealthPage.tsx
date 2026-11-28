@@ -37,6 +37,17 @@ export function SystemHealthPage({ mode = 'health' }: { mode?: 'health' | 'backu
       .finally(() => setLoading(false));
   }, []);
 
+  const [backupMsg, setBackupMsg] = useState('');
+
+  const runBackupCheck = async () => {
+    setBackupMsg('');
+    const res = await apiRequest<{ status: string; databaseSizeKb: number; verifiedAt: string }>('/api/admin/backups/run', {
+      method: 'POST'
+    });
+    setBackup((prev) => (prev ? { ...prev, databaseSizeKb: res.databaseSizeKb, lastVerifiedAt: res.verifiedAt } : prev));
+    setBackupMsg(`Snapshot verified at ${new Date(res.verifiedAt).toLocaleTimeString()}`);
+  };
+
   if (loading) return <LoadingState label="Checking system status..." />;
 
   return (
@@ -76,6 +87,16 @@ export function SystemHealthPage({ mode = 'health' }: { mode?: 'health' | 'backu
           <p className="text-xs text-slate-600">Storage Backend: <strong>{backup.storageBackend}</strong></p>
           <p className="text-xs text-slate-600">Database Size: <strong>{backup.databaseSizeKb} KB</strong></p>
           <p className="text-xs text-slate-500">Last Verified: {backup.lastVerifiedAt}</p>
+          <div className="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={runBackupCheck}
+              className="rounded-lg bg-eu-green px-4 py-2 text-xs font-semibold text-white hover:bg-eu-green-dark"
+            >
+              Verify & Snapshot Backup
+            </button>
+            {backupMsg && <span className="text-xs font-medium text-emerald-700">{backupMsg}</span>}
+          </div>
         </section>
       )}
     </div>
