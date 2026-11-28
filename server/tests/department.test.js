@@ -117,9 +117,11 @@ test('Department Head can approve Advisor Recommended registration and verify de
 
   const clr = await api('/api/department/clearance', { headers: csHeaders });
   assert.equal(clr.status, 200);
-  assert.equal(clr.data.clearanceCases.length, 1);
+  assert.equal(clr.data.clearanceCases.length, 2);
 
-  const taskId = clr.data.clearanceCases[0].task_id;
+  const mekdesCase = clr.data.clearanceCases.find((c) => c.full_name === 'Mekdes Tadesse');
+  assert.ok(mekdesCase);
+  const taskId = mekdesCase.task_id;
   const verify = await api(`/api/department/clearance/tasks/${taskId}/verify`, {
     method: 'POST',
     headers: csHeaders,
