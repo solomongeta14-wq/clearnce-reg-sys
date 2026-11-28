@@ -15,6 +15,15 @@ import { DocumentsPage } from './pages/student/DocumentsPage';
 import { NotificationsPage } from './pages/student/NotificationsPage';
 import { SupportPage } from './pages/student/SupportPage';
 import { SettingsPage } from './pages/student/SettingsPage';
+import { AdvisorShell } from './components/advisor/AdvisorShell';
+import { AdvisorOverviewPage } from './pages/advisor/AdvisorOverviewPage';
+import { AdviseesPage } from './pages/advisor/AdviseesPage';
+import { PendingApprovalsPage } from './pages/advisor/PendingApprovalsPage';
+import { AdvisorStudentRecordsPage } from './pages/advisor/AdvisorStudentRecordsPage';
+import { AdvisingNotesPage } from './pages/advisor/AdvisingNotesPage';
+import { RegistrationHistoryPage } from './pages/advisor/RegistrationHistoryPage';
+import { AdvisorReportsPage } from './pages/advisor/AdvisorReportsPage';
+import { AdvisorProfilePage } from './pages/advisor/AdvisorProfilePage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -31,6 +40,25 @@ function AppRoutes() {
     return (
       <Routes>
         <Route path="*" element={<LoginPage />} />
+      </Routes>
+    );
+  }
+
+  if (user.role === 'advisor') {
+    return (
+      <Routes>
+        <Route element={<AdvisorShell />}>
+          <Route path="/advisor" element={<AdvisorOverviewPage />} />
+          <Route path="/advisor/advisees" element={<AdviseesPage />} />
+          <Route path="/advisor/approvals" element={<PendingApprovalsPage />} />
+          <Route path="/advisor/records" element={<AdvisorStudentRecordsPage />} />
+          <Route path="/advisor/notes" element={<AdvisingNotesPage />} />
+          <Route path="/advisor/history" element={<RegistrationHistoryPage />} />
+          <Route path="/advisor/notifications" element={<NotificationsPage />} />
+          <Route path="/advisor/reports" element={<AdvisorReportsPage />} />
+          <Route path="/advisor/profile" element={<AdvisorProfilePage />} />
+          <Route path="*" element={<Navigate to="/advisor" replace />} />
+        </Route>
       </Routes>
     );
   }
