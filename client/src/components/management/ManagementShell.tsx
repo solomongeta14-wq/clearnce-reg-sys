@@ -50,7 +50,7 @@ export function ManagementShell() {
   }, [buildQuery]);
 
   useEffect(() => {
-    apiRequest<{ terms: AcademicTerm[] }>('/api/meta/terms')
+    apiRequest<{ terms: AcademicTerm[] }>('/api/platform/terms')
       .then((res) => {
         setTerms(res.terms || []);
         const active = res.terms?.find((t) => t.is_current) || res.terms?.[0];
