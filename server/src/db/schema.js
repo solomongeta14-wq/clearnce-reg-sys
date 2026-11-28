@@ -9,7 +9,7 @@ export function initializeSchema(db) {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'property_officer', 'student_affairs_officer', 'student_affairs_supervisor', 'management', 'clearance_officer', 'admin')),
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'property_officer', 'student_affairs_officer', 'student_affairs_supervisor', 'admissions_officer', 'admissions_supervisor', 'management', 'clearance_officer', 'admin')),
       department TEXT,
       campus TEXT DEFAULT 'Main Campus',
       language_pref TEXT NOT NULL DEFAULT 'en',
@@ -250,8 +250,42 @@ export function initializeSchema(db) {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS admission_batches (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      batch_code TEXT NOT NULL UNIQUE,
+      intake_year TEXT NOT NULL,
+      program TEXT NOT NULL,
+      source_system TEXT NOT NULL DEFAULT 'MoE National Placement',
+      total_rows INTEGER NOT NULL DEFAULT 0,
+      valid_rows INTEGER NOT NULL DEFAULT 0,
+      error_rows INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'Previewed' CHECK (status IN ('Previewed', 'Committed', 'Failed')),
+      uploaded_by INTEGER REFERENCES users(id),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS admission_batch_rows (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      batch_id INTEGER NOT NULL REFERENCES admission_batches(id) ON DELETE CASCADE,
+      row_number INTEGER NOT NULL,
+      reference_number TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      full_name_am TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL,
+      department TEXT NOT NULL,
+      faculty TEXT NOT NULL,
+      program TEXT NOT NULL,
+      admission_type TEXT NOT NULL DEFAULT 'Regular',
+      validation_status TEXT NOT NULL DEFAULT 'Valid' CHECK (validation_status IN ('Valid', 'Error', 'Duplicate')),
+      validation_errors TEXT,
+      committed INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS admissions_onboarding (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      batch_id INTEGER REFERENCES admission_batches(id),
+      intake_year TEXT NOT NULL DEFAULT '2026/2027',
       reference_number TEXT NOT NULL UNIQUE,
       full_name TEXT NOT NULL,
       full_name_am TEXT NOT NULL,
@@ -260,10 +294,34 @@ export function initializeSchema(db) {
       faculty TEXT NOT NULL,
       program TEXT NOT NULL,
       admission_type TEXT NOT NULL DEFAULT 'Regular',
+      invitation_sent_at TEXT,
+      onboarding_status TEXT NOT NULL DEFAULT 'Not Invited' CHECK (onboarding_status IN ('Not Invited', 'Invited', 'In Progress', 'Submitted', 'Correction Required', 'Ready for Activation', 'Activated')),
+      document_status TEXT NOT NULL DEFAULT 'Not Submitted' CHECK (document_status IN ('Not Submitted', 'Submitted', 'Verified', 'Correction Requested')),
       verification_status TEXT NOT NULL DEFAULT 'Pending' CHECK (verification_status IN ('Pending', 'Verified', 'Rejected')),
+      duplicate_flag INTEGER NOT NULL DEFAULT 0,
+      duplicate_resolution TEXT,
+      allocated_student_id TEXT,
+      id_allocated_by INTEGER REFERENCES users(id),
+      id_allocated_at TEXT,
+      activated_at TEXT,
+      activated_by INTEGER REFERENCES users(id),
+      activated_student_user_id INTEGER REFERENCES users(id),
       verified_by INTEGER REFERENCES users(id),
       verified_at TEXT,
       notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS admission_correction_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      admission_id INTEGER NOT NULL REFERENCES admissions_onboarding(id) ON DELETE CASCADE,
+      requested_by INTEGER NOT NULL REFERENCES users(id),
+      reason TEXT NOT NULL,
+      fields_to_correct TEXT NOT NULL DEFAULT 'Academic Documents',
+      status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open', 'Resubmitted', 'Resolved')),
+      student_response TEXT,
+      resolved_by INTEGER REFERENCES users(id),
+      resolved_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
