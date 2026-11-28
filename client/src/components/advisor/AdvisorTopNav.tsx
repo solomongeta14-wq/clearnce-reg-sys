@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Bell, ChevronDown, ClipboardList, LogOut, Menu, UserCircle2 } from 'lucide-react';
+import { Bell, ChevronDown, ClipboardList, Globe, LogOut, Menu, UserCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useI18n } from '../../i18n/useI18n';
 import type { AcademicTerm } from '../../types';
 
 interface AdvisorTopNavProps {
@@ -22,6 +23,7 @@ export function AdvisorTopNav({
   unreadCount
 }: AdvisorTopNavProps) {
   const { user, university, logout } = useAuth();
+  const { lang, setLanguage } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -42,6 +44,19 @@ export function AdvisorTopNav({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
+        <div className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs md:flex">
+          <Globe className="h-3.5 w-3.5 text-slate-500" />
+          <select
+            aria-label="Language"
+            value={lang}
+            onChange={(e) => setLanguage(e.target.value as 'en' | 'am')}
+            className="bg-transparent font-medium text-slate-700 focus:outline-none"
+          >
+            <option value="en">EN</option>
+            <option value="am">አማ</option>
+          </select>
+        </div>
+
         {terms.length > 0 && (
           <select
             aria-label="Academic Year and Semester"
