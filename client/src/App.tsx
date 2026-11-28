@@ -76,6 +76,19 @@ import { StudentAffairsQueuePage } from './pages/studentAffairs/StudentAffairsQu
 import { ServiceRecordsPage } from './pages/studentAffairs/ServiceRecordsPage';
 import { CaseReferralsPage } from './pages/studentAffairs/CaseReferralsPage';
 import { StudentAffairsReportsPage } from './pages/studentAffairs/StudentAffairsReportsPage';
+import { AdminShell } from './components/admin/AdminShell';
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
+import { UserManagementPage } from './pages/admin/UserManagementPage';
+import { RolesPermissionsPage } from './pages/admin/RolesPermissionsPage';
+import { UniversityStructurePage } from './pages/admin/UniversityStructurePage';
+import { AcademicConfigPage } from './pages/admin/AcademicConfigPage';
+import { ClearanceTemplatesPage } from './pages/admin/ClearanceTemplatesPage';
+import { NotificationSettingsPage } from './pages/admin/NotificationSettingsPage';
+import { IntegrationsPage } from './pages/admin/IntegrationsPage';
+import { ImportExportPage } from './pages/admin/ImportExportPage';
+import { AdminAuditPage } from './pages/admin/AdminAuditPage';
+import { SystemHealthPage } from './pages/admin/SystemHealthPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -325,6 +338,29 @@ function AppRoutes() {
           <Route path="/student-affairs/reports" element={<StudentAffairsReportsPage />} />
           <Route path="/student-affairs/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/student-affairs" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'admin') {
+    return (
+      <Routes>
+        <Route element={<AdminShell />}>
+          <Route path="/admin" element={<AdminOverviewPage />} />
+          <Route path="/admin/users" element={<UserManagementPage />} />
+          <Route path="/admin/roles" element={<RolesPermissionsPage />} />
+          <Route path="/admin/structure" element={<UniversityStructurePage />} />
+          <Route path="/admin/academic-config" element={<AcademicConfigPage />} />
+          <Route path="/admin/clearance-templates" element={<ClearanceTemplatesPage />} />
+          <Route path="/admin/notifications-config" element={<NotificationSettingsPage />} />
+          <Route path="/admin/integrations" element={<IntegrationsPage />} />
+          <Route path="/admin/import-export" element={<ImportExportPage />} />
+          <Route path="/admin/audit" element={<AdminAuditPage />} />
+          <Route path="/admin/health" element={<SystemHealthPage mode="health" />} />
+          <Route path="/admin/backups" element={<SystemHealthPage mode="backups" />} />
+          <Route path="/admin/settings" element={<AdminSettingsPage />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>
     );
