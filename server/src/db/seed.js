@@ -35,6 +35,8 @@ export function seedDatabase(db = getDb()) {
   insertUser.run('head.cs', 'cs.head@eu.edu.et', staffPass, 'department_head', 'Computer Science', 'Main Campus', 'en');
   const regOfficer = insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', null, 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('registrar.manager', 'manager.registrar@eu.edu.et', staffPass, 'registrar_manager', null, 'Main Campus', 'en');
+  const libOfficer = insertUser.run('lib.officer', 'library.officer@eu.edu.et', staffPass, 'library_officer', 'Main Library', 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('lib.supervisor', 'library.supervisor@eu.edu.et', staffPass, 'library_supervisor', 'Main Library', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -269,6 +271,34 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO audit_events (actor_user_id, actor_role, action_type, target_type, target_id, reason, reference_number)
     VALUES (?, 'registrar', 'system_init', 'academic_term', ?, 'Opened 2026/2027 Semester I registration window', 'TERM-2026-1')
   `).run(regOfficer, termId);
+
+  // Pending Library Clearance case for Yonas Bekele + Outstanding Library Obligation
+  const clr5 = db.prepare(`
+    INSERT INTO clearance_cases (reference_number, student_id, term_id, reason, status, submitted_at)
+    VALUES (?, ?, ?, 'University Transfer Clearance', 'In Progress', datetime('now', '-3 days'))
+  `).run('CLR-2026-130599', s5, termId).lastInsertRowid;
+  for (const office of universityConfig.clearanceOffices) {
+    insertTaskEarly.run(
+      clr5,
+      office.code,
+      office.name,
+      office.nameAm,
+      office.order,
+      'Pending',
+      null,
+      'Awaiting office verification'
+    );
+  }
+
+  db.prepare(`
+    INSERT INTO library_obligations (student_id, item_title, item_code, obligation_type, fine_amount, due_date, status)
+    VALUES (?, 'Clean Architecture (ISBN 978-0134494166)', 'LIB-BK-2041', 'Book', 150.0, '2026-11-10', 'Outstanding')
+  `).run(s5);
+
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'New Library Clearance Request', 'Yonas Bekele (ETS-1305/15) submitted clearance CLR-2026-130599 requiring library verification.', 'clearance', '/library/requests')
+  `).run(libOfficer);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
