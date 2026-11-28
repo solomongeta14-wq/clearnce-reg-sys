@@ -78,6 +78,40 @@ export function UserManagementPage() {
     }
   };
 
+  const resetPassword = async (u: AdminUserRow) => {
+    const newPassword = window.prompt(`Enter new password for ${u.username}:`, 'Staff@2026');
+    if (!newPassword) return;
+    const auditReason = window.prompt(`Enter audit reason for resetting ${u.username}'s password:`, 'Admin password reset');
+    if (!auditReason || !auditReason.trim()) return;
+    setFeedback(null);
+    try {
+      await apiRequest(`/api/admin/users/${u.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password: newPassword, reason: auditReason })
+      });
+      setFeedback({ type: 'success', msg: `Password reset for ${u.username}.` });
+      await load();
+    } catch (err) {
+      setFeedback({ type: 'error', msg: err instanceof Error ? err.message : 'Reset failed' });
+    }
+  };
+
+  const removeUser = async (u: AdminUserRow) => {
+    const auditReason = window.prompt(`Enter audit reason to permanently remove ${u.username}:`);
+    if (!auditReason || !auditReason.trim()) return;
+    setFeedback(null);
+    try {
+      await apiRequest(`/api/admin/users/${u.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: auditReason })
+      });
+      setFeedback({ type: 'success', msg: `Account ${u.username} removed.` });
+      await Promise.all([load(), refreshCounts()]);
+    } catch (err) {
+      setFeedback({ type: 'error', msg: err instanceof Error ? err.message : 'Delete failed' });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -101,10 +135,17 @@ export function UserManagementPage() {
             <option value="registrar">registrar</option>
             <option value="registrar_manager">registrar_manager</option>
             <option value="library_officer">library_officer</option>
+            <option value="library_supervisor">library_supervisor</option>
             <option value="finance_officer">finance_officer</option>
+            <option value="finance_supervisor">finance_supervisor</option>
             <option value="dormitory_officer">dormitory_officer</option>
+            <option value="residence_supervisor">residence_supervisor</option>
             <option value="property_officer">property_officer</option>
             <option value="student_affairs_officer">student_affairs_officer</option>
+            <option value="student_affairs_supervisor">student_affairs_supervisor</option>
+            <option value="admissions_officer">admissions_officer</option>
+            <option value="admissions_supervisor">admissions_supervisor</option>
+            <option value="management">management</option>
             <option value="admin">admin</option>
           </select>
           <input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="Department / Office" className="rounded-lg border border-slate-300 px-3 py-2" />
@@ -147,13 +188,27 @@ export function UserManagementPage() {
                     <td className="py-2.5 pr-3 font-mono text-xs">{u.role}</td>
                     <td className="py-2.5 pr-3 text-xs text-slate-600">{u.department || '—'}</td>
                     <td className="py-2.5 pr-3"><StatusBadge status={u.is_active ? 'Active' : 'Rejected'} /></td>
-                    <td className="py-2.5 text-right">
+                    <td className="py-2.5 text-right space-x-1.5 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => toggleActive(u)}
                         className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
                       >
                         {u.is_active ? 'Suspend' : 'Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => resetPassword(u)}
+                        className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+                      >
+                        Reset PW
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeUser(u)}
+                        className="rounded border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                      >
+                        Remove
                       </button>
                     </td>
                   </tr>
