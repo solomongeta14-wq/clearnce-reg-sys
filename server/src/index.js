@@ -17,6 +17,7 @@ import libraryRoutes from './routes/library.routes.js';
 import financeRoutes from './routes/finance.routes.js';
 import dormitoryRoutes from './routes/dormitory.routes.js';
 import propertyRoutes from './routes/property.routes.js';
+import studentAffairsRoutes from './routes/studentAffairs.routes.js';
 
 export function createApp() {
   const db = getDb();
@@ -45,6 +46,7 @@ export function createApp() {
   app.use('/api/finance', financeRoutes);
   app.use('/api/dormitory', dormitoryRoutes);
   app.use('/api/property', propertyRoutes);
+  app.use('/api/student-affairs', studentAffairsRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);
