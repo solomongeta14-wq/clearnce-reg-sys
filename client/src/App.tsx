@@ -24,6 +24,16 @@ import { AdvisingNotesPage } from './pages/advisor/AdvisingNotesPage';
 import { RegistrationHistoryPage } from './pages/advisor/RegistrationHistoryPage';
 import { AdvisorReportsPage } from './pages/advisor/AdvisorReportsPage';
 import { AdvisorProfilePage } from './pages/advisor/AdvisorProfilePage';
+import { DepartmentShell } from './components/department/DepartmentShell';
+import { DepartmentOverviewPage } from './pages/department/DepartmentOverviewPage';
+import { DepartmentStudentsPage } from './pages/department/DepartmentStudentsPage';
+import { DepartmentApprovalsPage } from './pages/department/DepartmentApprovalsPage';
+import { CourseOfferingsPage } from './pages/department/CourseOfferingsPage';
+import { AcademicCalendarPage } from './pages/department/AcademicCalendarPage';
+import { DepartmentClearancePage } from './pages/department/DepartmentClearancePage';
+import { DepartmentReportsPage } from './pages/department/DepartmentReportsPage';
+import { AdvisorAssignmentsPage } from './pages/department/AdvisorAssignmentsPage';
+import { DepartmentSettingsPage } from './pages/department/DepartmentSettingsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -58,6 +68,26 @@ function AppRoutes() {
           <Route path="/advisor/reports" element={<AdvisorReportsPage />} />
           <Route path="/advisor/profile" element={<AdvisorProfilePage />} />
           <Route path="*" element={<Navigate to="/advisor" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'department_head') {
+    return (
+      <Routes>
+        <Route element={<DepartmentShell />}>
+          <Route path="/department" element={<DepartmentOverviewPage />} />
+          <Route path="/department/students" element={<DepartmentStudentsPage />} />
+          <Route path="/department/approvals" element={<DepartmentApprovalsPage />} />
+          <Route path="/department/offerings" element={<CourseOfferingsPage />} />
+          <Route path="/department/calendar" element={<AcademicCalendarPage />} />
+          <Route path="/department/clearance" element={<DepartmentClearancePage />} />
+          <Route path="/department/reports" element={<DepartmentReportsPage />} />
+          <Route path="/department/assignments" element={<AdvisorAssignmentsPage />} />
+          <Route path="/department/notifications" element={<NotificationsPage />} />
+          <Route path="/department/settings" element={<DepartmentSettingsPage />} />
+          <Route path="*" element={<Navigate to="/department" replace />} />
         </Route>
       </Routes>
     );
