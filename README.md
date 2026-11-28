@@ -29,3 +29,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, User Management, Roles & Permissions, University Structure, Academic Configuration, Clearance Workflow Templates, Notification Settings, Integrations, Import / Export Tools (Preview & Commit), Audit Logs, System Health, Backup Status, Settings.
 11. **University Management Dashboard** (Executive Leadership / University Management)
    - Executive Overview, Registration Analytics, Clearance Analytics, Student Population, College / Department Comparison, Operational Performance, Reports & Exports (de-identified CSV), Executive Announcements.
+12. **Admissions Office Dashboard** (Admissions Officers & Supervisors)
+   - Dashboard, Admission Batches (CSV preview & commit), Admitted Students, Onboarding Progress, Document Verification, Correction Requests, Student ID Allocation (authorized), Import History, Reports, Notifications.
