@@ -23,3 +23,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, Clearance Requests, Room / Residence Records (Authorized), Pending Inspections, Key / Property Return, Action Required, Cleared Students, Reports, Staff Assignments (Supervisor).
 8. **Property & Store Clearance Dashboard** (Property & Store Officers)
    - Dashboard, Clearance Requests, Assigned Items, Return Verification, Missing / Damaged Items, Action Required, Cleared Records, Inventory Integration, Reports.
+9. **Student Affairs Dashboard** (Student Affairs Officers & Supervisors)
+   - Dashboard, Clearance Requests, Pending Reviews, Action Required, Student Service Records (Restricted), Case Referrals, Completed Tasks, Reports, Notifications.
