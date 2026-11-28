@@ -98,13 +98,37 @@ export function initializeSchema(db) {
       reference_number TEXT NOT NULL UNIQUE,
       student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
       term_id INTEGER NOT NULL REFERENCES academic_terms(id) ON DELETE CASCADE,
-      status TEXT NOT NULL CHECK (status IN ('Draft', 'Submitted', 'Awaiting Approval', 'Approved', 'Rejected')),
+      status TEXT NOT NULL CHECK (status IN ('Draft', 'Submitted', 'Awaiting Approval', 'Advisor Recommended', 'Approved', 'Rejected')),
       advisor_comment TEXT,
+      advisor_decision TEXT CHECK (advisor_decision IN ('Recommended', 'Returned')),
+      advisor_decided_by INTEGER REFERENCES users(id),
+      advisor_decided_at TEXT,
       submitted_at TEXT,
       approved_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       UNIQUE(student_id, term_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS advisor_assignments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      advisor_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      program TEXT,
+      assigned_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(advisor_user_id, student_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS advising_notes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      advisor_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      term_id INTEGER REFERENCES academic_terms(id),
+      note_type TEXT NOT NULL DEFAULT 'general' CHECK (note_type IN ('general', 'course_advising', 'academic_warning', 'follow_up')),
+      visibility TEXT NOT NULL DEFAULT 'advisor_only' CHECK (visibility IN ('advisor_only', 'department_staff')),
+      content TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
     CREATE TABLE IF NOT EXISTS registration_courses (
