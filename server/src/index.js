@@ -14,6 +14,7 @@ import advisorRoutes from './routes/advisor.routes.js';
 import departmentRoutes from './routes/department.routes.js';
 import registrarRoutes from './routes/registrar.routes.js';
 import libraryRoutes from './routes/library.routes.js';
+import financeRoutes from './routes/finance.routes.js';
 
 export function createApp() {
   const db = getDb();
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api/department', departmentRoutes);
   app.use('/api/registrar', registrarRoutes);
   app.use('/api/library', libraryRoutes);
+  app.use('/api/finance', financeRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);
