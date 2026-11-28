@@ -1,0 +1,216 @@
+/**
+ * Initializes the shared SQLite schema for the Ethiopian University
+ * Online Registration & Clearance Management System.
+ */
+export function initializeSchema(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL UNIQUE,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'clearance_officer', 'admin')),
+      language_pref TEXT NOT NULL DEFAULT 'en',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS students (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+      student_id_number TEXT NOT NULL UNIQUE,
+      full_name TEXT NOT NULL,
+      full_name_am TEXT NOT NULL,
+      department TEXT NOT NULL,
+      faculty TEXT NOT NULL,
+      program TEXT NOT NULL,
+      admission_type TEXT NOT NULL DEFAULT 'Regular',
+      year_of_study INTEGER NOT NULL,
+      student_type TEXT NOT NULL CHECK (student_type IN ('current', 'graduating')),
+      academic_status TEXT NOT NULL DEFAULT 'Good Standing',
+      hold_reason TEXT,
+      cgpa REAL NOT NULL DEFAULT 0.0,
+      total_credits_earned INTEGER NOT NULL DEFAULT 0,
+      phone TEXT,
+      personal_email TEXT,
+      emergency_contact_name TEXT,
+      emergency_contact_phone TEXT,
+      address TEXT,
+      is_clearance_eligible INTEGER NOT NULL DEFAULT 0,
+      clearance_ineligible_reason TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS academic_terms (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      academic_year TEXT NOT NULL,
+      semester TEXT NOT NULL,
+      is_current INTEGER NOT NULL DEFAULT 0,
+      registration_open INTEGER NOT NULL DEFAULT 1,
+      registration_start TEXT NOT NULL,
+      registration_end TEXT NOT NULL,
+      add_drop_start TEXT NOT NULL,
+      add_drop_end TEXT NOT NULL,
+      clearance_start TEXT NOT NULL,
+      clearance_end TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS academic_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      academic_year TEXT NOT NULL,
+      semester TEXT NOT NULL,
+      course_code TEXT NOT NULL,
+      course_title TEXT NOT NULL,
+      credit_hours INTEGER NOT NULL,
+      grade TEXT NOT NULL,
+      grade_points REAL NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS courses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      title_am TEXT NOT NULL,
+      credit_hours INTEGER NOT NULL,
+      department TEXT NOT NULL,
+      prerequisite_code TEXT,
+      year_level INTEGER NOT NULL,
+      semester_offered TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS course_sections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      term_id INTEGER NOT NULL REFERENCES academic_terms(id) ON DELETE CASCADE,
+      section_name TEXT NOT NULL,
+      instructor_name TEXT NOT NULL,
+      day_of_week TEXT NOT NULL,
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      room TEXT NOT NULL,
+      capacity INTEGER NOT NULL DEFAULT 45,
+      enrolled_count INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS semester_registrations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      term_id INTEGER NOT NULL REFERENCES academic_terms(id) ON DELETE CASCADE,
+      status TEXT NOT NULL CHECK (status IN ('Draft', 'Submitted', 'Awaiting Approval', 'Approved', 'Rejected')),
+      advisor_comment TEXT,
+      submitted_at TEXT,
+      approved_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(student_id, term_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS registration_courses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      registration_id INTEGER NOT NULL REFERENCES semester_registrations(id) ON DELETE CASCADE,
+      section_id INTEGER NOT NULL REFERENCES course_sections(id) ON DELETE CASCADE,
+      course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'Enrolled' CHECK (status IN ('Enrolled', 'Dropped')),
+      added_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(registration_id, course_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS profile_correction_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      field_name TEXT NOT NULL,
+      current_value TEXT NOT NULL,
+      requested_value TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+      reviewer_note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS clearance_cases (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      term_id INTEGER NOT NULL REFERENCES academic_terms(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'In Progress' CHECK (status IN ('In Progress', 'Action Required', 'Approved', 'Rejected')),
+      submitted_at TEXT NOT NULL DEFAULT (datetime('now')),
+      completed_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS clearance_office_tasks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      clearance_case_id INTEGER NOT NULL REFERENCES clearance_cases(id) ON DELETE CASCADE,
+      office_code TEXT NOT NULL,
+      office_name TEXT NOT NULL,
+      office_name_am TEXT NOT NULL,
+      step_order INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Query', 'Rejected')),
+      office_query TEXT,
+      student_response TEXT,
+      evidence_file TEXT,
+      evidence_original_name TEXT,
+      action_needed TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS documents (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      doc_type TEXT NOT NULL CHECK (doc_type IN ('registration_slip', 'clearance_certificate')),
+      title TEXT NOT NULL,
+      term_id INTEGER REFERENCES academic_terms(id),
+      related_id INTEGER NOT NULL,
+      issued_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'general',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      link TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS announcements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      department TEXT,
+      priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('normal', 'important', 'urgent')),
+      published_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS activity_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      actor_user_id INTEGER REFERENCES users(id),
+      action_type TEXT NOT NULL,
+      description TEXT NOT NULL,
+      reference_number TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS support_tickets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reference_number TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      category TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open', 'In Review', 'Resolved')),
+      staff_reply TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+}
