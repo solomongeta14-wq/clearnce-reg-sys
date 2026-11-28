@@ -9,7 +9,7 @@ export function initializeSchema(db) {
       username TEXT NOT NULL UNIQUE,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'property_officer', 'student_affairs_officer', 'student_affairs_supervisor', 'clearance_officer', 'admin')),
+      role TEXT NOT NULL CHECK (role IN ('student', 'advisor', 'department_head', 'registrar', 'registrar_manager', 'library_officer', 'library_supervisor', 'finance_officer', 'finance_supervisor', 'dormitory_officer', 'residence_supervisor', 'property_officer', 'student_affairs_officer', 'student_affairs_supervisor', 'management', 'clearance_officer', 'admin')),
       department TEXT,
       campus TEXT DEFAULT 'Main Campus',
       language_pref TEXT NOT NULL DEFAULT 'en',
