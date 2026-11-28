@@ -58,6 +58,12 @@ import { OutstandingBalancesPage } from './pages/finance/OutstandingBalancesPage
 import { PaymentVerificationPage } from './pages/finance/PaymentVerificationPage';
 import { FinanceReportsPage } from './pages/finance/FinanceReportsPage';
 import { FinanceAuditPage } from './pages/finance/FinanceAuditPage';
+import { DormitoryShell } from './components/dormitory/DormitoryShell';
+import { DormitoryOverviewPage } from './pages/dormitory/DormitoryOverviewPage';
+import { DormitoryQueuePage } from './pages/dormitory/DormitoryQueuePage';
+import { ResidenceRecordsPage } from './pages/dormitory/ResidenceRecordsPage';
+import { DormitoryReportsPage } from './pages/dormitory/DormitoryReportsPage';
+import { DormitoryAssignmentsPage } from './pages/dormitory/DormitoryAssignmentsPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -197,6 +203,41 @@ function AppRoutes() {
           <Route path="/finance/audit" element={<FinanceAuditPage />} />
           <Route path="/finance/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/finance" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'dormitory_officer' || user.role === 'residence_supervisor') {
+    return (
+      <Routes>
+        <Route element={<DormitoryShell />}>
+          <Route path="/dormitory" element={<DormitoryOverviewPage />} />
+          <Route
+            path="/dormitory/requests"
+            element={<DormitoryQueuePage title="Clearance Requests" subtitle="Students requesting dormitory clearance." defaultStatus="" />}
+          />
+          <Route path="/dormitory/records" element={<ResidenceRecordsPage />} />
+          <Route
+            path="/dormitory/inspections"
+            element={<DormitoryQueuePage title="Pending Inspections" subtitle="Complete room inspection checklists and verify departure." defaultStatus="Pending" />}
+          />
+          <Route
+            path="/dormitory/keys"
+            element={<DormitoryQueuePage title="Key / Property Return" subtitle="Record returned room keys and university residence property." defaultStatus="" />}
+          />
+          <Route
+            path="/dormitory/action-required"
+            element={<DormitoryQueuePage title="Action Required" subtitle="Students notified for corrective dormitory action." defaultStatus="Query" />}
+          />
+          <Route
+            path="/dormitory/cleared"
+            element={<DormitoryQueuePage title="Cleared Students" subtitle="Completed dormitory clearances." defaultStatus="Approved" />}
+          />
+          <Route path="/dormitory/reports" element={<DormitoryReportsPage />} />
+          <Route path="/dormitory/assignments" element={<DormitoryAssignmentsPage />} />
+          <Route path="/dormitory/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/dormitory" replace />} />
         </Route>
       </Routes>
     );
