@@ -30,7 +30,7 @@ interface AdminOverviewData {
     currentTerm: { academic_year: string; semester: string; registration_open: number } | null;
   };
   integrations: Array<{ id: number; name: string; status: string; last_checked_at: string }>;
-  recentAudit: Array<{ id: number; actor_username: string; action_type: string; reason: string | null; created_at: string }>;
+  recentAudit: Array<{ id: number; actor_username: string; action_type: string; target_type: string; reason: string | null; created_at: string }>;
   health: { apiStatus: string; databaseStatus: string; uptimeSeconds: number };
 }
 
