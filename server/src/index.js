@@ -20,6 +20,7 @@ import propertyRoutes from './routes/property.routes.js';
 import studentAffairsRoutes from './routes/studentAffairs.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import managementRoutes from './routes/management.routes.js';
+import admissionsRoutes from './routes/admissions.routes.js';
 
 export function createApp() {
   const db = getDb();
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/student-affairs', studentAffairsRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/management', managementRoutes);
+  app.use('/api/admissions', admissionsRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);
