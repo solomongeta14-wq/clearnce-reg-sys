@@ -92,6 +92,7 @@ export function LoginPage() {
             <li><strong>lib.officer</strong> / <strong>lib.supervisor</strong> — Library Clearance (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>fin.officer</strong> / <strong>fin.supervisor</strong> — Finance Office (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>dorm.officer</strong> / <strong>dorm.supervisor</strong> — Dormitory Clearance (Password: <code className="font-mono">Staff@2026</code>)</li>
+            <li><strong>prop.officer</strong> — Property & Store Clearance (Password: <code className="font-mono">Staff@2026</code>)</li>
           </ul>
         </div>
       </div>
