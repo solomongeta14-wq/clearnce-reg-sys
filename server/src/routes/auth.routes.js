@@ -13,7 +13,7 @@ router.post('/login', (req, res) => {
 
   const db = getDb();
   const user = db.prepare(
-    'SELECT id, username, email, password_hash, role, language_pref, is_active FROM users WHERE username = ? OR email = ?'
+    'SELECT id, username, email, password_hash, role, department, campus, language_pref, is_active FROM users WHERE username = ? OR email = ?'
   ).get(username.trim(), username.trim());
 
   if (!user || !user.is_active || !verifyPassword(password, user.password_hash)) {
@@ -34,6 +34,8 @@ router.post('/login', (req, res) => {
       username: user.username,
       email: user.email,
       role: user.role,
+      department: user.department,
+      campus: user.campus,
       languagePref: user.language_pref
     },
     student
@@ -47,6 +49,8 @@ router.get('/me', requireAuth, (req, res) => {
       username: req.user.username,
       email: req.user.email,
       role: req.user.role,
+      department: req.user.department,
+      campus: req.user.campus,
       languagePref: req.user.language_pref
     },
     student: req.student || null

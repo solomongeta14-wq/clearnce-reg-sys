@@ -21,7 +21,7 @@ export function requireAuth(req, res, next) {
 
   const db = getDb();
   const user = db.prepare(
-    'SELECT id, username, email, role, language_pref, is_active FROM users WHERE id = ?'
+    'SELECT id, username, email, role, department, campus, language_pref, is_active FROM users WHERE id = ?'
   ).get(payload.sub);
 
   if (!user || !user.is_active) {
