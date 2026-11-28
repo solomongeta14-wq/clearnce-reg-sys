@@ -17,3 +17,5 @@ A unified, role-based academic registration and clearance platform for Ethiopian
    - Dashboard, Student Records, Admissions / Onboarding, Semester Registration, Registration Approvals (with Manager-only manual override), Academic Calendar, Clearance Management (with Manager-only final certification), Graduation Eligibility, Documents & Certificates, Reports & Analytics, Audit History.
 5. **Library Clearance Dashboard** (Library Officers & Library Supervisors)
    - Dashboard, New Clearance Requests, Pending Reviews, Action Required, Cleared Students, Library Obligations, Reports, Staff Assignments (Supervisor), Notifications.
+6. **Finance Office Dashboard** (Finance Officers & Finance Supervisors)
+   - Dashboard, Financial Clearance Requests, Pending Verification, Outstanding Balances (Authorized), Payment Verification, Action Required, Cleared Records, Reports (with CSV export), Audit / Activity.
