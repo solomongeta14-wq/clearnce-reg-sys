@@ -26,7 +26,9 @@ export function seedDatabase(db = getDb()) {
   const u1 = insertUser.run('abebe.bikila', 'abebe.bikila@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
   const u2 = insertUser.run('mekdes.tadesse', 'mekdes.tadesse@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
   const u3 = insertUser.run('dawit.haile', 'dawit.haile@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
-  insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'en');
+  const u4 = insertUser.run('hana.girma', 'hana.girma@eu.edu.et', defaultPass, 'student', 'en').lastInsertRowid;
+  const adv1 = insertUser.run('advisor.selam', 'selam.tesfaye@eu.edu.et', staffPass, 'advisor', 'en').lastInsertRowid;
+  const adv2 = insertUser.run('advisor.bereket', 'bereket.tadesse@eu.edu.et', staffPass, 'advisor', 'en').lastInsertRowid;
   insertUser.run('registrar.kifle', 'kifle.girma@eu.edu.et', staffPass, 'registrar', 'en');
 
   const insertStudent = db.prepare(`
@@ -65,6 +67,25 @@ export function seedDatabase(db = getDb()) {
     'Haile Gebre', '+251 911 776 655', 'Arada Sub-city, Woreda 01, Addis Ababa',
     0, 'Resolve your active Academic Hold before initiating clearance.'
   ).lastInsertRowid;
+
+  const s4 = insertStudent.run(
+    u4, 'ETS-1189/15', 'Hana Girma', 'ሃና ግርማ',
+    'Software Engineering', 'College of Computing & Informatics', 'BSc in Software Engineering',
+    'Regular', 3, 'current', 'Good Standing', null,
+    3.48, 80, '+251 944 556 677', 'hana.girma@gmail.com',
+    'Girma Bekele', '+251 911 334 455', 'Kirkos Sub-city, Woreda 05, Addis Ababa',
+    0, 'Clearance is only open to graduating students or approved withdrawal/transfer cases.'
+  ).lastInsertRowid;
+
+  // Assign advisees to advisors (enforces strict advisor scope on server)
+  const insertAssign = db.prepare(`
+    INSERT INTO advisor_assignments (advisor_user_id, student_id, program)
+    VALUES (?, ?, ?)
+  `);
+  insertAssign.run(adv1, s1, 'BSc in Software Engineering');
+  insertAssign.run(adv1, s2, 'BSc in Computer Science');
+  insertAssign.run(adv1, s4, 'BSc in Software Engineering');
+  insertAssign.run(adv2, s3, 'BSc in Electrical & Computer Engineering');
 
   // Academic terms
   const termId = db.prepare(`
@@ -145,6 +166,27 @@ export function seedDatabase(db = getDb()) {
   db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg2, sec6, c6);
   db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg2, sec7, c7);
 
+  // Pending Awaiting Approval registration for Hana Girma (assigned to advisor.selam)
+  const reg4 = db.prepare(`
+    INSERT INTO semester_registrations (reference_number, student_id, term_id, status, submitted_at)
+    VALUES (?, ?, ?, 'Awaiting Approval', datetime('now', '-1 day'))
+  `).run('REG-2026-118901', s4, termId).lastInsertRowid;
+
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec1, c1);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec2, c2);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec3, c3);
+  db.prepare(`INSERT INTO registration_courses (registration_id, section_id, course_id) VALUES (?, ?, ?)`).run(reg4, sec5, c5);
+
+  // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
+  insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
+  insertRecord.run(s4, '2025/2026', 'Semester I', 'SEng2021', 'Object-Oriented Software Engineering', 4, 'B', 3.0);
+
+  // Private advising note (never visible to students)
+  db.prepare(`
+    INSERT INTO advising_notes (advisor_user_id, student_id, term_id, note_type, visibility, content)
+    VALUES (?, ?, ?, 'course_advising', 'advisor_only', ?)
+  `).run(adv1, s1, termId, 'Abebe needs 1 more 3-credit course in his draft to reach the 12-credit minimum.');
+
   db.prepare(`
     INSERT INTO documents (reference_number, student_id, doc_type, title, term_id, related_id)
     VALUES (?, ?, 'registration_slip', ?, ?, ?)
@@ -188,6 +230,7 @@ export function seedDatabase(db = getDb()) {
   insertNotif.run(u2, 'Dormitory Office Query on Clearance', 'Student Dormitory & Housing requested a key handover receipt for CLR-2026-041988.', 'clearance', 0, '/clearance');
   insertNotif.run(u2, 'Registration Slip Ready', 'Your 2026/2027 Semester I Registration Slip (DOC-2026-041901) is available for download.', 'document', 1, '/documents');
   insertNotif.run(u3, 'Academic Hold Placed', 'An academic hold is active on your account: Unreturned laboratory oscilloscope.', 'hold', 0, '/profile');
+  insertNotif.run(adv1, 'New Course Registration Awaiting Review', 'Hana Girma (ETS-1189/15) submitted 14 credit hours for Semester I advising review.', 'advising', 0, '/advisor/approvals');
 
   // Announcements
   const insertAnnouncement = db.prepare(`
