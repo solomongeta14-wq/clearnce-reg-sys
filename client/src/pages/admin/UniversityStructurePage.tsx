@@ -50,6 +50,40 @@ export function UniversityStructurePage() {
     }
   };
 
+  const handleRename = async (u: UnitRow) => {
+    const newName = window.prompt(`Rename ${u.unit_type} (${u.code}):`, u.name);
+    if (!newName || !newName.trim()) return;
+    const auditReason = window.prompt('Audit reason for structure update:', 'Updated organizational unit name');
+    if (!auditReason || !auditReason.trim()) return;
+    setFeedback(null);
+    try {
+      await apiRequest(`/api/admin/structure/${u.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name: newName.trim(), reason: auditReason.trim() })
+      });
+      setFeedback({ type: 'success', msg: 'Unit updated.' });
+      load();
+    } catch (err) {
+      setFeedback({ type: 'error', msg: err instanceof Error ? err.message : 'Update failed' });
+    }
+  };
+
+  const handleRemove = async (u: UnitRow) => {
+    const auditReason = window.prompt(`Audit reason to remove ${u.name} (${u.code}):`);
+    if (!auditReason || !auditReason.trim()) return;
+    setFeedback(null);
+    try {
+      await apiRequest(`/api/admin/structure/${u.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: auditReason.trim() })
+      });
+      setFeedback({ type: 'success', msg: 'Organizational unit removed.' });
+      load();
+    } catch (err) {
+      setFeedback({ type: 'error', msg: err instanceof Error ? err.message : 'Delete failed' });
+    }
+  };
+
   if (loading) return <LoadingState label="Loading university structure..." />;
 
   return (
@@ -88,7 +122,8 @@ export function UniversityStructurePage() {
                 <th className="py-2 pr-3">Type</th>
                 <th className="py-2 pr-3">Code</th>
                 <th className="py-2 pr-3">Name</th>
-                <th className="py-2">Parent</th>
+                <th className="py-2 pr-3">Parent</th>
+                <th className="py-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -97,7 +132,23 @@ export function UniversityStructurePage() {
                   <td className="py-2.5 pr-3 font-semibold">{u.unit_type}</td>
                   <td className="py-2.5 pr-3 font-mono text-xs">{u.code}</td>
                   <td className="py-2.5 pr-3">{u.name}</td>
-                  <td className="py-2.5 text-xs text-slate-500">{u.parent_name || '—'}</td>
+                  <td className="py-2.5 pr-3 text-xs text-slate-500">{u.parent_name || '—'}</td>
+                  <td className="py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => handleRename(u)}
+                      className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(u)}
+                      className="rounded border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                    >
+                      Remove
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
