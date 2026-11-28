@@ -29,7 +29,7 @@ export function OperationalPerformancePage() {
       .finally(() => setLoading(false));
   }, [termId]);
 
-  if (loading) return <LoadingState message="Loading office performance metrics..." />;
+  if (loading) return <LoadingState label="Loading office performance metrics..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
 
   return (

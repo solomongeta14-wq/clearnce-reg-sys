@@ -137,7 +137,7 @@ export function ManagementAnnouncementsPage() {
       </form>
 
       {loading ? (
-        <LoadingState message="Loading announcements..." />
+        <LoadingState label="Loading announcements..." />
       ) : (
         <div className="space-y-3">
           {announcements.map((a) => (

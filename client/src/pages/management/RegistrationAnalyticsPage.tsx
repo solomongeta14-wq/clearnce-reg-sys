@@ -25,7 +25,7 @@ export function RegistrationAnalyticsPage() {
       .finally(() => setLoading(false));
   }, [buildQuery]);
 
-  if (loading) return <LoadingState message="Loading registration analytics..." />;
+  if (loading) return <LoadingState label="Loading registration analytics..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
   if (!data) return null;
 

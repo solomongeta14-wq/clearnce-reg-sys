@@ -28,7 +28,7 @@ export function StudentPopulationPage() {
       .finally(() => setLoading(false));
   }, [buildQuery]);
 
-  if (loading) return <LoadingState message="Loading student population..." />;
+  if (loading) return <LoadingState label="Loading student population..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
 
   return (

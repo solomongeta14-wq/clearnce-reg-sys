@@ -75,7 +75,7 @@ export function ManagementOverviewPage() {
       .finally(() => setLoading(false));
   }, [buildQuery]);
 
-  if (loading) return <LoadingState message="Loading executive overview..." />;
+  if (loading) return <LoadingState label="Loading executive overview..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
   if (!data) return null;
 
@@ -96,44 +96,44 @@ export function ManagementOverviewPage() {
       {/* 6 Executive KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          label="Total Active Students"
+          title="Total Active Students"
           value={data.cards.totalActiveStudents}
-          icon={Users}
-          tone="blue"
+          icon={<Users className="h-5 w-5" />}
+          accent="blue"
         />
         <StatCard
-          label="Registration Completion Rate"
+          title="Registration Completion Rate"
           value={`${data.cards.registrationCompletionRate}%`}
-          icon={CheckCircle2}
-          tone="emerald"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          accent="green"
         />
         <StatCard
-          label="Students Not Yet Registered"
+          title="Students Not Yet Registered"
           value={data.cards.studentsNotYetRegistered}
-          icon={UserX}
-          tone="amber"
+          icon={<UserX className="h-5 w-5" />}
+          accent="amber"
         />
         <StatCard
-          label="Open Clearance Cases"
+          title="Open Clearance Cases"
           value={data.cards.openClearanceCases}
-          icon={FolderClock}
-          tone="purple"
+          icon={<FolderClock className="h-5 w-5" />}
+          accent="slate"
         />
         <StatCard
-          label="Completed Clearances"
+          title="Completed Clearances"
           value={data.cards.completedClearances}
-          icon={Award}
-          tone="emerald"
+          icon={<Award className="h-5 w-5" />}
+          accent="green"
         />
         <StatCard
-          label="Avg Clearance Processing Time"
+          title="Avg Clearance Processing Time"
           value={
             data.cards.avgClearanceProcessingHours !== null
               ? `${data.cards.avgClearanceProcessingHours} hrs`
               : 'N/A'
           }
-          icon={Clock}
-          tone="blue"
+          icon={<Clock className="h-5 w-5" />}
+          accent="blue"
         />
       </div>
 

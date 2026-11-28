@@ -28,7 +28,7 @@ export function ComparisonPage() {
       .finally(() => setLoading(false));
   }, [termId]);
 
-  if (loading) return <LoadingState message="Loading college & department comparison..." />;
+  if (loading) return <LoadingState label="Loading college & department comparison..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
 
   return (

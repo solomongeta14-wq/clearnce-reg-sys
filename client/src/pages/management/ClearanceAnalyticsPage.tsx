@@ -24,7 +24,7 @@ export function ClearanceAnalyticsPage() {
       .finally(() => setLoading(false));
   }, [buildQuery]);
 
-  if (loading) return <LoadingState message="Loading clearance analytics..." />;
+  if (loading) return <LoadingState label="Loading clearance analytics..." />;
   if (error) return <AlertBanner variant="error" title="Error" message={error} />;
   if (!data) return null;
 
