@@ -96,6 +96,7 @@ export function LoginPage() {
             <li><strong>sa.officer</strong> / <strong>sa.supervisor</strong> — Student Affairs (Password: <code className="font-mono">Staff@2026</code>)</li>
             <li><strong>sys.admin</strong> — System Administrator (Password: <code className="font-mono">Admin@2026</code>)</li>
             <li><strong>uni.president</strong> — University Management (Password: <code className="font-mono">Staff@2026</code>)</li>
+            <li><strong>adm.officer</strong> / <strong>adm.supervisor</strong> — Admissions Office (Password: <code className="font-mono">Staff@2026</code>)</li>
           </ul>
         </div>
       </div>
