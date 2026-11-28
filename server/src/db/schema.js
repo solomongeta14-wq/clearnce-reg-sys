@@ -354,6 +354,69 @@ export function initializeSchema(db) {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS university_units (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      unit_type TEXT NOT NULL CHECK (unit_type IN ('Campus', 'College', 'Department', 'Program')),
+      name TEXT NOT NULL,
+      code TEXT NOT NULL UNIQUE,
+      parent_name TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS clearance_templates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      office_code TEXT NOT NULL UNIQUE,
+      office_name TEXT NOT NULL,
+      step_order INTEGER NOT NULL,
+      is_mandatory INTEGER NOT NULL DEFAULT 1,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      version INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS notification_templates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_key TEXT NOT NULL UNIQUE,
+      channel TEXT NOT NULL DEFAULT 'in_app',
+      subject TEXT NOT NULL,
+      body_template TEXT NOT NULL,
+      is_enabled INTEGER NOT NULL DEFAULT 1,
+      version INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS system_integrations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      category TEXT NOT NULL,
+      endpoint_label TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Healthy' CHECK (status IN ('Healthy', 'Degraded', 'Disconnected')),
+      last_checked_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_error TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS import_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      import_type TEXT NOT NULL,
+      total_rows INTEGER NOT NULL,
+      valid_rows INTEGER NOT NULL,
+      failed_rows INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('Previewed', 'Committed', 'Failed')),
+      created_by INTEGER REFERENCES users(id),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS config_change_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_user_id INTEGER NOT NULL REFERENCES users(id),
+      config_area TEXT NOT NULL,
+      change_summary TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      version INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS audit_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       actor_user_id INTEGER NOT NULL REFERENCES users(id),
