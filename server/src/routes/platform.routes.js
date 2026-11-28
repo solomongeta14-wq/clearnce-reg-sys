@@ -23,6 +23,12 @@ router.get('/config', (_req, res) => {
   });
 });
 
+router.get('/terms', requireAuth, (_req, res) => {
+  const db = getDb();
+  const terms = db.prepare('SELECT * FROM academic_terms ORDER BY academic_year DESC, id DESC').all();
+  res.json({ terms });
+});
+
 router.get('/deadlines', requireAuth, (_req, res) => {
   const db = getDb();
   const term = db.prepare('SELECT * FROM academic_terms WHERE is_current = 1 LIMIT 1').get();
