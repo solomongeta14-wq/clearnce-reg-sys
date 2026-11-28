@@ -60,8 +60,9 @@ test('Confidential internal notes stay separate from student-visible messages', 
   const headers = { Authorization: `Bearer ${saLogin.data.token}` };
 
   const tasks = await api('/api/student-affairs/tasks?status=Pending', { headers });
-  assert.ok(tasks.data.tasks.length >= 1);
-  const taskId = tasks.data.tasks[0].task_id;
+  const yonasTask = tasks.data.tasks.find((t) => t.student_id_number === 'ETS-1305/15');
+  assert.ok(yonasTask);
+  const taskId = yonasTask.task_id;
 
   const decided = await api(`/api/student-affairs/tasks/${taskId}/decide`, {
     method: 'POST',
