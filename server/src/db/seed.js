@@ -37,6 +37,8 @@ export function seedDatabase(db = getDb()) {
   insertUser.run('registrar.manager', 'manager.registrar@eu.edu.et', staffPass, 'registrar_manager', null, 'Main Campus', 'en');
   const libOfficer = insertUser.run('lib.officer', 'library.officer@eu.edu.et', staffPass, 'library_officer', 'Main Library', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('lib.supervisor', 'library.supervisor@eu.edu.et', staffPass, 'library_supervisor', 'Main Library', 'Main Campus', 'en');
+  const finOfficer = insertUser.run('fin.officer', 'finance.officer@eu.edu.et', staffPass, 'finance_officer', 'Finance Office', 'Main Campus', 'en').lastInsertRowid;
+  insertUser.run('fin.supervisor', 'finance.supervisor@eu.edu.et', staffPass, 'finance_supervisor', 'Finance Office', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -299,6 +301,22 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'New Library Clearance Request', 'Yonas Bekele (ETS-1305/15) submitted clearance CLR-2026-130599 requiring library verification.', 'clearance', '/library/requests')
   `).run(libOfficer);
+
+  // Finance account & pending payment transaction for Yonas Bekele
+  db.prepare(`
+    INSERT INTO financial_accounts (student_id, accounting_period, tuition_balance, cost_sharing_balance, other_fees_balance, total_outstanding, account_status, notes)
+    VALUES (?, 'FY 2026/2027', 0, 2500.0, 0, 2500.0, 'Payment Submitted', 'Cost-sharing settlement submitted for verification.')
+  `).run(s5);
+
+  db.prepare(`
+    INSERT INTO financial_transactions (student_id, transaction_reference, amount, payment_channel, verification_status, notes)
+    VALUES (?, 'TXN-CBE-2026-99412', 2500.0, 'Commercial Bank of Ethiopia', 'Pending', 'Awaiting finance officer bank reconciliation.')
+  `).run(s5);
+
+  db.prepare(`
+    INSERT INTO notifications (user_id, title, message, category, link)
+    VALUES (?, 'Payment Verification Pending', 'Yonas Bekele (ETS-1305/15) submitted TXN-CBE-2026-99412 (2500 ETB) for clearance CLR-2026-130599.', 'clearance', '/finance/payments')
+  `).run(finOfficer);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
