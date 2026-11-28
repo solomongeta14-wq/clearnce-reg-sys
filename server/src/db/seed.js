@@ -44,6 +44,7 @@ export function seedDatabase(db = getDb()) {
   const propOfficer = insertUser.run('prop.officer', 'property.officer@eu.edu.et', staffPass, 'property_officer', 'Central Property & Store', 'Main Campus', 'en').lastInsertRowid;
   const saOfficer = insertUser.run('sa.officer', 'sa.officer@eu.edu.et', staffPass, 'student_affairs_officer', 'Student Affairs & Services', 'Main Campus', 'en').lastInsertRowid;
   insertUser.run('sa.supervisor', 'sa.supervisor@eu.edu.et', staffPass, 'student_affairs_supervisor', 'Student Affairs & Services', 'Main Campus', 'en');
+  insertUser.run('sys.admin', 'admin@eu.edu.et', hashPassword('Admin@2026'), 'admin', 'ICT Directorate', 'Main Campus', 'en');
 
   const insertStudent = db.prepare(`
     INSERT INTO students (
@@ -359,6 +360,31 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO notifications (user_id, title, message, category, link)
     VALUES (?, 'Student Affairs Clearance Pending', 'Yonas Bekele (ETS-1305/15) requires Student Affairs clearance verification for CLR-2026-130599.', 'clearance', '/student-affairs/pending')
   `).run(saOfficer);
+
+  // University Structure Units
+  const insertUnit = db.prepare(`INSERT INTO university_units (unit_type, name, code, parent_name) VALUES (?, ?, ?, ?)`);
+  insertUnit.run('Campus', 'Main Campus', 'CMP-MAIN', null);
+  insertUnit.run('College', 'College of Computing & Informatics', 'COL-CCI', 'Main Campus');
+  insertUnit.run('Department', 'Software Engineering', 'DEP-SE', 'College of Computing & Informatics');
+  insertUnit.run('Department', 'Computer Science', 'DEP-CS', 'College of Computing & Informatics');
+  insertUnit.run('Program', 'BSc in Software Engineering', 'PRG-BSE', 'Software Engineering');
+
+  // Clearance Workflow Templates
+  const insertTpl = db.prepare(`INSERT INTO clearance_templates (office_code, office_name, step_order, is_mandatory) VALUES (?, ?, ?, 1)`);
+  for (const office of universityConfig.clearanceOffices) {
+    insertTpl.run(office.code, office.name, office.order);
+  }
+
+  // Notification Templates
+  const insertNT = db.prepare(`INSERT INTO notification_templates (event_key, channel, subject, body_template) VALUES (?, ?, ?, ?)`);
+  insertNT.run('registration_submitted', 'in_app', 'Registration Submitted', 'Your registration {{ref}} has been submitted for advisor review.');
+  insertNT.run('clearance_query', 'in_app', 'Clearance Action Required', '{{office}} requires follow-up on {{ref}}.');
+
+  // System Integrations
+  const insertInt = db.prepare(`INSERT INTO system_integrations (name, category, endpoint_label, status, last_error) VALUES (?, ?, ?, ?, ?)`);
+  insertInt.run('Student Information & SIS Core', 'Core DB', 'internal://sqlite-sis', 'Healthy', null);
+  insertInt.run('University Library Catalog (ILS)', 'Library', 'https://ils.eu.edu.et/api', 'Healthy', null);
+  insertInt.run('Finance & Cost-Sharing Ledger', 'Finance', 'https://finance.eu.edu.et/ledger', 'Healthy', null);
 
   // Academic records for Hana (missing SEng2021 prerequisite intentionally? Let's give her CS2011 & SEng2021 so she's valid, or omit SEng2021 to show prerequisite warning!)
   insertRecord.run(s4, '2024/2025', 'Semester II', 'CS2011', 'Data Structures & Algorithms', 4, 'B+', 3.5);
