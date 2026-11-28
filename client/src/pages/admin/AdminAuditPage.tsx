@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../api/client';
+import { Download } from 'lucide-react';
+import { apiRequest, getAuthToken } from '../../api/client';
 import { LoadingState } from '../../components/common/LoadingState';
 import { EmptyState } from '../../components/common/EmptyState';
 
@@ -24,13 +25,39 @@ export function AdminAuditPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const exportCsv = async () => {
+    const token = getAuthToken();
+    const res = await fetch('/api/admin/audit/export', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'system_audit_logs.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) return <LoadingState label="Loading platform audit logs..." />;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
-        <p className="text-sm text-slate-500">Privileged actions and platform-wide audit events (secrets and tokens redacted).</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
+          <p className="text-sm text-slate-500">Privileged actions and platform-wide audit events (secrets and tokens redacted).</p>
+        </div>
+        <button
+          type="button"
+          onClick={exportCsv}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+        >
+          <Download className="h-3.5 w-3.5" /> Export Audit CSV
+        </button>
       </div>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
