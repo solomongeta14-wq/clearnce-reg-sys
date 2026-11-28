@@ -15,6 +15,7 @@ const STATUS_STYLES: Record<string, string> = {
   Submitted: 'bg-blue-50 text-blue-700 border-blue-200',
   'Awaiting Approval': 'bg-blue-50 text-blue-700 border-blue-200',
   'Advisor Recommended': 'bg-teal-50 text-teal-800 border-teal-200',
+  'Department Approved': 'bg-emerald-50 text-emerald-700 border-emerald-200',
   'In Progress': 'bg-blue-50 text-blue-700 border-blue-200',
   'In Review': 'bg-blue-50 text-blue-700 border-blue-200',
   Open: 'bg-blue-50 text-blue-700 border-blue-200',
