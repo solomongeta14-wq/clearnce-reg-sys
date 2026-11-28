@@ -53,7 +53,7 @@ export function ManagementShell() {
     apiRequest<{ terms: AcademicTerm[] }>('/api/meta/terms')
       .then((res) => {
         setTerms(res.terms || []);
-        const active = res.terms?.find((t) => t.is_active) || res.terms?.[0];
+        const active = res.terms?.find((t) => t.is_current) || res.terms?.[0];
         if (active) setSelectedTermId(String(active.id));
       })
       .catch(() => {});

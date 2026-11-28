@@ -110,7 +110,7 @@ export function ManagementTopNav({
 
           <div className="ml-1 flex items-center gap-2 border-l border-slate-200 pl-3">
             <div className="hidden text-right sm:block">
-              <p className="text-xs font-semibold text-slate-800">{user?.full_name}</p>
+              <p className="text-xs font-semibold text-slate-800">{user?.username}</p>
               <p className="text-[11px] text-slate-500">University Management</p>
             </div>
             <button
