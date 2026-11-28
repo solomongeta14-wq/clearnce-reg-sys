@@ -51,6 +51,13 @@ import { LibraryTaskQueuePage } from './pages/library/LibraryTaskQueuePage';
 import { LibraryObligationsPage } from './pages/library/LibraryObligationsPage';
 import { LibraryReportsPage } from './pages/library/LibraryReportsPage';
 import { LibraryAssignmentsPage } from './pages/library/LibraryAssignmentsPage';
+import { FinanceShell } from './components/finance/FinanceShell';
+import { FinanceOverviewPage } from './pages/finance/FinanceOverviewPage';
+import { FinanceQueuePage } from './pages/finance/FinanceQueuePage';
+import { OutstandingBalancesPage } from './pages/finance/OutstandingBalancesPage';
+import { PaymentVerificationPage } from './pages/finance/PaymentVerificationPage';
+import { FinanceReportsPage } from './pages/finance/FinanceReportsPage';
+import { FinanceAuditPage } from './pages/finance/FinanceAuditPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -158,6 +165,38 @@ function AppRoutes() {
           <Route path="/library/assignments" element={<LibraryAssignmentsPage />} />
           <Route path="/library/notifications" element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to="/library" replace />} />
+        </Route>
+      </Routes>
+    );
+  }
+
+  if (user.role === 'finance_officer' || user.role === 'finance_supervisor') {
+    return (
+      <Routes>
+        <Route element={<FinanceShell />}>
+          <Route path="/finance" element={<FinanceOverviewPage />} />
+          <Route
+            path="/finance/requests"
+            element={<FinanceQueuePage title="Financial Clearance Requests" subtitle="Incoming financial clearance tasks." defaultStatus="" />}
+          />
+          <Route
+            path="/finance/pending"
+            element={<FinanceQueuePage title="Pending Verification" subtitle="Verify financial obligations before clearing." defaultStatus="Pending" />}
+          />
+          <Route path="/finance/balances" element={<OutstandingBalancesPage />} />
+          <Route path="/finance/payments" element={<PaymentVerificationPage />} />
+          <Route
+            path="/finance/action-required"
+            element={<FinanceQueuePage title="Action Required" subtitle="Students notified to settle obligations." defaultStatus="Query" />}
+          />
+          <Route
+            path="/finance/cleared"
+            element={<FinanceQueuePage title="Cleared Records" subtitle="Completed financial clearances." defaultStatus="Approved" />}
+          />
+          <Route path="/finance/reports" element={<FinanceReportsPage />} />
+          <Route path="/finance/audit" element={<FinanceAuditPage />} />
+          <Route path="/finance/notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<Navigate to="/finance" replace />} />
         </Route>
       </Routes>
     );
