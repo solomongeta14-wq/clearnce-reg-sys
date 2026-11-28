@@ -10,7 +10,15 @@ export const am = {
     documents: 'ሰነዶች እና የምስክር ወረቀቶች',
     notifications: 'ማሳወቂያዎች',
     support: 'እገዛ እና ድጋፍ',
-    settings: 'ቅንብሮች / ውጣ'
+    settings: 'ቅንብሮች / ውጣ',
+    advisorDashboard: 'ዋና ገጽ',
+    advisorAdvisees: 'ተማሪዎቼ',
+    advisorApprovals: 'በመጠባበቅ ላይ ያሉ ምዝገባዎች',
+    advisorRecords: 'የተማሪ ትምህርት ውጤቶች',
+    advisorNotes: 'የምክር ማስታወሻዎች',
+    advisorHistory: 'የምዝገባ ታሪክ',
+    advisorReports: 'ሪፖርቶች',
+    advisorProfile: 'መገለጫ / ውጣ'
   },
   topbar: {
     academicYear: 'የትምህርት ዓመት',
