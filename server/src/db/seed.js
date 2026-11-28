@@ -126,7 +126,7 @@ export function seedDatabase(db = getDb()) {
   const sec2 = insertSection.run(c2, termId, 'Sec A', 'Dr. Tigist Hailu', 'Mon / Wed', '10:30', '12:00', 'ICT-105', 50, 34).lastInsertRowid;
   const sec3 = insertSection.run(c3, termId, 'Sec A', 'W/ro Bethlehem Assefa', 'Tue / Thu', '08:30', '10:00', 'LAB-03', 40, 25).lastInsertRowid;
   insertSection.run(c4, termId, 'Sec A', 'Dr. Girma Tesfaye', 'Tue / Thu', '14:00', '15:30', 'ICT-301', 45, 22);
-  insertSection.run(c5, termId, 'Sec A', 'Prof. Alemayehu Bekele', 'Fri', '08:30', '11:30', 'AUD-02', 60, 31);
+  const sec5 = insertSection.run(c5, termId, 'Sec A', 'Prof. Alemayehu Bekele', 'Fri', '08:30', '11:30', 'AUD-02', 60, 31).lastInsertRowid;
   const sec6 = insertSection.run(c6, termId, 'Sec A', 'Dr. Meron Kebede', 'Mon / Wed', '14:00', '15:30', 'CS-401', 35, 30).lastInsertRowid;
   const sec7 = insertSection.run(c7, termId, 'Sec A', 'Ato Yohannes Desta', 'Tue / Thu', '10:30', '12:00', 'CS-402', 40, 29).lastInsertRowid;
   insertSection.run(c8, termId, 'Sec A', 'Dr. Fikadu Tola', 'Mon / Wed', '08:30', '10:00', 'ENG-104', 50, 41);
