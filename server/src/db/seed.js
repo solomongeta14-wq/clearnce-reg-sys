@@ -236,9 +236,15 @@ export function seedDatabase(db = getDb()) {
     INSERT INTO clearance_cases (reference_number, student_id, term_id, reason, status)
     VALUES (?, ?, ?, 'Graduation Clearance - Class of 2027', 'In Progress')
   `).run('CLR-2026-038899', s6, termId).lastInsertRowid;
+  const insertTaskEarly = db.prepare(`
+    INSERT INTO clearance_office_tasks (
+      clearance_case_id, office_code, office_name, office_name_am, step_order,
+      status, office_query, action_needed
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
   for (const office of universityConfig.clearanceOffices) {
     const isReg = office.code === 'REG';
-    insertTask.run(
+    insertTaskEarly.run(
       clr6,
       office.code,
       office.name,
